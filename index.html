@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>
+/* ==========================================================
+   ★ 網站設定（只有這裡需要填）
+   把 Google 試算表的 ID 貼在下面兩個引號中間，例如：
+   const SHEET_ID = "1AbCdEfGhIjKlMnOp";
+   ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
+   留空的話，網站會顯示這個檔案內建的資料。
+   ========================================================== */
+const SHEET_ID = "";
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學</title>
+<meta name="description" content="國立陽明交通大學電控工程研究所 腦與AI科技實驗室（BATLAB），指導教授劉益宏。研究腦波訊號處理、機器學習、腦疾病輔助診斷與腦機介面。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230d2440'/%3E%3Cpath d='M5 22h6l2.5-6 3.5 13 4-19 3.5 16 2.5-6h8' fill='none' stroke='%235fd6cc' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ======================= 樣式（主色在 --primary） ======================= -->
+<style>
+/* ==========================================================
+   BATLAB 網站樣式
+   主色 --primary（青藍）、深色 --dark（頁尾與標題）
+   想換顏色只要改 :root
+   ========================================================== */
+:root {
+  --primary: #0d9fb3;
+  --primary-dark: #0a8597;
+  --primary-soft: #e6f6f8;
+  --dark: #263544;
+  --ink: #2b3138;
+  --sub: #66707a;
+  --line: #e7ecf0;
+  --bg-soft: #f4f8fa;
+  --white: #fff;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --display: "Poppins", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --shadow: 0 6px 24px rgba(38, 53, 68, .08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--primary); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--primary-dark); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+h1, h2, h3, h4 { font-family: var(--display); color: var(--dark); line-height: 1.4; margin: 0; }
+p { margin: 0 0 1em; }
+.container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+/* 圖示 */
+i.bi { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-style: normal; }
+i.bi svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* ---------- Header ---------- */
+.header {
+  position: fixed; inset: 0 0 auto 0; z-index: 100; height: 76px;
+  background: rgba(255, 255, 255, .96); transition: box-shadow .3s, height .3s;
+}
+.header.scrolled { box-shadow: 0 2px 18px rgba(38, 53, 68, .09); height: 66px; }
+.header .container { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.logo { display: flex; align-items: baseline; gap: 10px; color: var(--dark); white-space: nowrap; }
+.logo:hover { color: var(--dark); }
+.logo b { font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: .02em; }
+.logo b span { color: var(--primary); }
+.logo small { font-size: 15px; color: var(--sub); }
+.navmenu { display: flex; gap: 2px; }
+.navmenu a {
+  position: relative; padding: 8px 12px; color: var(--sub); font-size: 15px; font-weight: 500;
+}
+.navmenu a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px;
+  background: var(--primary); transform: scaleX(0); transition: transform .25s;
+}
+.navmenu a:hover, .navmenu a.active { color: var(--dark); }
+.navmenu a.active::after { transform: scaleX(1); }
+.nav-toggle { display: none; background: none; border: 0; font-size: 30px; color: var(--dark); cursor: pointer; line-height: 1; }
+@media (max-width: 1080px) {
+  .nav-toggle { display: block; }
+  .navmenu {
+    position: fixed; top: 66px; left: 0; right: 0; flex-direction: column; gap: 0;
+    background: #fff; padding: 8px 24px 20px; box-shadow: 0 12px 24px rgba(38,53,68,.1);
+    transform: translateY(-12px); opacity: 0; pointer-events: none; transition: .25s;
+  }
+  .navmenu.open { transform: none; opacity: 1; pointer-events: auto; }
+  .navmenu a { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .navmenu a::after { display: none; }
+  .navmenu a.active { color: var(--primary); }
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden; min-height: 92vh; display: flex; align-items: center;
+  padding: 120px 0 90px; text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f8fa 100%);
+}
+.hero .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; }
+.hero .waves .wl { position: absolute; inset: 0; background-repeat: repeat-x; background-size: 1440px 100%; background-position: 0 100%; }
+.hero .waves .w1 { animation: drift 30s linear infinite; }
+.hero .waves .w2 { animation: drift 20s linear infinite reverse; opacity: .8; }
+.hero .waves .w3 { animation: drift 40s linear infinite; }
+@keyframes drift { from { background-position-x: 0; } to { background-position-x: 1440px; } }
+.hero .container { position: relative; }
+.hero h1 { font-size: clamp(34px, 5.5vw, 56px); font-weight: 500; letter-spacing: .01em; }
+.hero h1 span { color: var(--primary); font-weight: 600; }
+.hero .sub { font-size: 15px; color: var(--sub); margin: 8px 0 22px; letter-spacing: .04em; }
+.hero p.desc { max-width: 720px; margin: 0 auto 32px; color: var(--sub); font-size: 17px; }
+.btn {
+  display: inline-block; padding: 11px 30px; border-radius: 6px; font-weight: 500; font-size: 15px;
+  background: var(--primary); color: #fff; transition: background .2s, transform .2s;
+}
+.btn:hover { background: var(--primary-dark); color: #fff; transform: translateY(-2px); }
+.btn-line { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-left: 10px; }
+.btn-line:hover { background: var(--primary); }
+.eeg-line { position: relative; z-index: 1; display: block; margin: 40px auto 0; width: min(560px, 90%); height: 56px; }
+.eeg-line path { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 2.6s .5s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- 特色列 ---------- */
+.featured { padding: 0 0 20px; margin-top: -40px; position: relative; z-index: 2; }
+.featured .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+@media (max-width: 900px) { .featured .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .featured .grid { gap: 14px; } .feature { padding: 20px 16px; } .feature i { font-size: 28px; } .feature h3 { font-size: 15px; } }
+.feature {
+  background: #fff; border-radius: 10px; padding: 28px 26px; box-shadow: var(--shadow);
+  transition: transform .3s, box-shadow .3s; border-bottom: 3px solid transparent;
+}
+.feature:hover { transform: translateY(-6px); border-bottom-color: var(--primary); box-shadow: 0 14px 34px rgba(38,53,68,.12); }
+.feature i { font-size: 34px; color: var(--primary); }
+.feature h3 { font-size: 17px; margin: 12px 0 6px; }
+.feature p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.7; }
+
+/* ---------- Section ---------- */
+section.sec { padding: 90px 0; }
+section.sec.soft { background: var(--bg-soft); }
+.sec-head { text-align: center; max-width: 680px; margin: 0 auto 50px; }
+.sec-head h2 { font-size: 32px; font-weight: 600; position: relative; padding-bottom: 16px; margin-bottom: 14px; }
+.sec-head h2::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 46px; height: 3px; border-radius: 2px; background: var(--primary); transform: translateX(-50%); }
+.sec-head p { color: var(--sub); margin: 0; }
+
+/* ---------- 關於 ---------- */
+.about { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
+@media (max-width: 900px) { .about { grid-template-columns: 1fr; gap: 36px; } }
+.about h3 { font-size: 24px; margin-bottom: 14px; }
+.about p { color: var(--sub); }
+.check { list-style: none; padding: 0; margin: 18px 0 0; }
+.check li { position: relative; padding: 5px 0 5px 30px; }
+.check li i { position: absolute; left: 0; top: 7px; color: var(--primary); font-size: 18px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.stat { background: var(--bg-soft); border-radius: 10px; padding: 26px 24px; }
+.stat .num { font-family: var(--display); font-size: 40px; font-weight: 600; color: var(--primary); line-height: 1.1; }
+.stat .lab { color: var(--sub); font-size: 15px; margin-top: 6px; }
+
+/* ---------- 指導教授 ---------- */
+.advisor { display: grid; grid-template-columns: 300px 1fr; gap: 56px; align-items: start; }
+@media (max-width: 900px) { .advisor { grid-template-columns: 1fr; gap: 32px; } .advisor .photo { max-width: 260px; } }
+.advisor .photo { position: relative; }
+.advisor .photo::before {
+  content: ""; position: absolute; left: -18px; top: -18px; width: 120px; height: 120px; z-index: 0;
+  background-image: radial-gradient(var(--primary) 1.6px, transparent 1.6px); background-size: 14px 14px; opacity: .35;
+}
+.advisor .photo .frame { position: relative; z-index: 1; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #dfe9ee; box-shadow: var(--shadow); }
+.advisor .photo img { width: 100%; height: 100%; object-fit: cover; }
+.advisor .ph-icon { width: 100%; height: 100%; display: grid; place-items: center; color: #a8c4cd; font-size: 96px; background: linear-gradient(160deg, #e9f4f7, #d6e8ee); }
+.advisor h3 { font-size: 30px; font-weight: 600; }
+.advisor h3 small { font-size: 16px; color: var(--sub); font-weight: 400; margin-left: 8px; }
+.advisor .role { color: var(--primary); font-weight: 500; margin: 4px 0 20px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; flex-wrap: wrap; }
+.tabs button {
+  background: none; border: 0; font: inherit; font-size: 15px; color: var(--sub); cursor: pointer;
+  padding: 10px 16px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: .2s;
+}
+.tabs button:hover { color: var(--dark); }
+.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+.pane { display: none; animation: paneIn .4s ease; }
+.pane.active { display: block; }
+@keyframes paneIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tl { list-style: none; padding: 0; margin: 0; }
+.tl li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.tl .y { color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+@media (max-width: 560px) { .tl li { grid-template-columns: 1fr; gap: 0; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { background: var(--primary-soft); color: #0b7584; font-size: 14px; padding: 4px 12px; border-radius: 999px; }
+.kv { display: grid; grid-template-columns: 80px 1fr; gap: 6px 12px; }
+.kv dt { color: var(--sub); }
+.kv dd { margin: 0; }
+
+/* ---------- 研究 ---------- */
+.research-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+@media (max-width: 900px) { .research-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .research-grid { grid-template-columns: 1fr; } }
+.rcard { background: #fff; border-radius: 10px; padding: 32px 28px; box-shadow: var(--shadow); position: relative; overflow: hidden; transition: transform .3s, box-shadow .3s; }
+.rcard::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3px; background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+.rcard:hover { transform: translateY(-6px); box-shadow: 0 14px 34px rgba(38,53,68,.12); }
+.rcard:hover::before { transform: scaleX(1); }
+.rcard .ic { width: 56px; height: 56px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 26px; transition: .3s; }
+.rcard:hover .ic { background: var(--primary); color: #fff; }
+.rcard h3 { font-size: 19px; margin: 18px 0 8px; }
+.rcard p { color: var(--sub); font-size: 15px; margin: 0 0 12px; }
+.rcard .kw { font-size: 13px; color: #8a949d; }
+.pubs { max-width: 860px; margin: 0 auto; }
+.pub { background: #fff; border-radius: 8px; padding: 18px 22px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.pub .t { font-weight: 500; }
+.pub .a, .pub .v { color: var(--sub); font-size: 14px; }
+.pub .yr { display: inline-block; background: var(--primary); color: #fff; font-size: 12px; border-radius: 4px; padding: 0 8px; margin-right: 8px; }
+.center-tabs { justify-content: center; border: 0; margin-bottom: 36px; }
+.center-tabs button { border: 1px solid var(--line); border-radius: 999px; margin: 0 4px; padding: 7px 22px; background: #fff; }
+.center-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ---------- 成員 ---------- */
+.members { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+@media (max-width: 900px) { .members { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .members { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+.member { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); text-align: center; transition: transform .3s, opacity .3s; }
+.member:hover { transform: translateY(-6px); }
+.member .pic { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, #e9f4f7, #d6e8ee); }
+.member .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.member:hover .pic img { transform: scale(1.06); }
+.member .ph-icon { width: 100%; height: 100%; display: grid; place-items: center; color: #a8c4cd; font-size: 64px; }
+.member .over {
+  position: absolute; inset: 0; background: rgba(13, 159, 179, .88); color: #fff; display: flex; flex-direction: column;
+  justify-content: center; padding: 20px; font-size: 14px; line-height: 1.7; opacity: 0; transition: opacity .3s;
+}
+.member:hover .over { opacity: 1; }
+.member .over a { color: #fff; text-decoration: underline; word-break: break-all; }
+.member .info { padding: 16px 12px 18px; }
+.member h4 { font-size: 18px; font-weight: 600; }
+.member .info span { color: var(--sub); font-size: 14px; }
+.member.hide { display: none; }
+
+/* ---------- 消息 ---------- */
+.news { max-width: 860px; margin: 0 auto; }
+.news-item { display: flex; gap: 22px; align-items: flex-start; background: #fff; border-radius: 10px; padding: 20px 24px; margin-bottom: 14px; box-shadow: var(--shadow); transition: transform .3s; }
+.news-item:hover { transform: translateX(6px); }
+.news-date { flex: none; width: 84px; text-align: center; border-radius: 8px; background: var(--primary-soft); color: #0b7584; padding: 8px 0; font-family: var(--display); line-height: 1.3; }
+.news-date b { display: block; font-size: 20px; }
+.news-date small { font-size: 13px; }
+.news-item h4 { font-family: var(--sans); font-size: 17px; font-weight: 500; }
+.news-item p { color: var(--sub); font-size: 15px; margin: 4px 0 0; }
+.news-tag { display: inline-block; font-size: 12px; color: var(--primary); border: 1px solid var(--primary); border-radius: 4px; padding: 0 7px; margin-bottom: 4px; }
+
+/* ---------- 課程 ---------- */
+.courses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; align-items: start; }
+@media (max-width: 900px) { .courses { grid-template-columns: 1fr; } }
+.course { background: #fff; border-radius: 10px; padding: 28px; box-shadow: var(--shadow); border-top: 3px solid var(--primary); }
+.course h3 { font-size: 20px; margin-bottom: 8px; }
+.course p { color: var(--sub); font-size: 15px; margin: 0; }
+.course ol { padding-left: 1.3em; margin: 12px 0; color: var(--sub); font-size: 15px; }
+.course ol b { color: var(--ink); font-weight: 500; }
+.course .more { display: none; }
+.course.open .more { display: block; animation: paneIn .4s ease; }
+.course .toggle { margin-top: 14px; background: none; border: 0; padding: 0; color: var(--primary); font: inherit; font-size: 15px; cursor: pointer; }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 860px; margin: 0 auto; }
+.faq-item { background: #fff; border-radius: 10px; margin-bottom: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.faq-item button {
+  width: 100%; text-align: left; background: none; border: 0; font: inherit; font-size: 17px; font-weight: 500; color: var(--dark);
+  padding: 20px 56px 20px 24px; cursor: pointer; position: relative;
+}
+.faq-item button i { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); transition: transform .3s; color: var(--primary); }
+.faq-item.open button { color: var(--primary); }
+.faq-item.open button i { transform: translateY(-50%) rotate(180deg); }
+.faq-item .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.faq-item .ans > div { overflow: hidden; padding: 0 24px; color: var(--sub); }
+.faq-item.open .ans { grid-template-rows: 1fr; }
+.faq-item.open .ans > div { padding-bottom: 20px; }
+
+/* ---------- 聯絡 ---------- */
+.contact-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+@media (max-width: 800px) { .contact-boxes { grid-template-columns: 1fr; } }
+.cbox { text-align: center; padding: 30px 20px; border-radius: 10px; background: var(--bg-soft); }
+.cbox i { width: 54px; height: 54px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 22px; color: var(--primary); border: 2px dashed #9fd6de; }
+.cbox h4 { font-size: 18px; margin: 12px 0 4px; }
+.cbox p { margin: 0; color: var(--sub); overflow-wrap: anywhere; }
+.map { border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.map iframe { display: block; width: 100%; height: 360px; border: 0; }
+
+/* ---------- Footer ---------- */
+.footer { background: var(--dark); color: #b7c3ce; padding: 56px 0 26px; font-size: 15px; }
+.footer .cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; }
+@media (max-width: 760px) { .footer .cols { grid-template-columns: 1fr; gap: 26px; } }
+.footer h4 { color: #fff; font-size: 17px; margin-bottom: 12px; }
+.footer .logo b { color: #fff; }
+.footer .logo { margin-bottom: 10px; }
+.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer li { padding: 3px 0; }
+.footer a { color: #b7c3ce; }
+.footer a:hover { color: #fff; }
+.footer .copy { border-top: 1px solid rgba(255,255,255,.12); margin-top: 40px; padding-top: 22px; font-size: 14px; color: #8e9daa; text-align: center; }
+
+.to-top {
+  position: fixed; right: 18px; bottom: 18px; z-index: 90; width: 42px; height: 42px; border-radius: 6px;
+  background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 28px;
+  opacity: 0; visibility: hidden; transition: .3s;
+}
+.to-top.show { opacity: 1; visibility: visible; }
+.to-top:hover { background: var(--primary-dark); color: #fff; }
+
+/* ---------- 捲動淡入動畫 ---------- */
+[data-anim] { opacity: 0; transition: opacity .8s ease, transform .8s ease; }
+[data-anim="fade-up"] { transform: translateY(36px); }
+[data-anim="zoom"] { transform: scale(.94); }
+[data-anim="left"] { transform: translateX(-36px); }
+[data-anim="right"] { transform: translateX(36px); }
+[data-anim].in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-anim] { opacity: 1; transform: none; transition: none; }
+  .hero .waves .wl, .eeg-line path { animation: none; stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="bi-activity" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 2a.5.5 0 0 1 .47.33L10 12.036l1.53-4.208A.5.5 0 0 1 12 7.5h3.5a.5.5 0 0 1 0 1h-3.15l-1.88 5.17a.5.5 0 0 1-.94 0L6 3.964 4.47 8.171A.5.5 0 0 1 4 8.5H.5a.5.5 0 0 1 0-1h3.15l1.88-5.17A.5.5 0 0 1 6 2"/></symbol><symbol id="bi-cpu" viewBox="0 0 16 16"><path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2A2.5 2.5 0 0 1 14 4.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14a2.5 2.5 0 0 1-2.5 2.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14A2.5 2.5 0 0 1 2 11.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2A2.5 2.5 0 0 1 4.5 2V.5A.5.5 0 0 1 5 0m-.5 3A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 3zM5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5zM6.5 6a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/></symbol><symbol id="bi-diagram-3" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5zM8.5 5a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5zM0 11.5A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm4.5.5A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm4.5.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/></symbol><symbol id="bi-lightning-charge" viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41z"/></symbol><symbol id="bi-heart-pulse" viewBox="0 0 16 16"><path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053.918 3.995.78 5.323 1.508 7H.43c-2.128-5.697 4.165-8.83 7.394-5.857q.09.083.176.171a3 3 0 0 1 .176-.17c3.23-2.974 9.522.159 7.394 5.856h-1.078c.728-1.677.59-3.005.108-3.947C13.486.878 10.4.28 8.717 2.01zM2.212 10h1.315C4.593 11.183 6.05 12.458 8 13.795c1.949-1.337 3.407-2.612 4.473-3.795h1.315c-1.265 1.566-3.14 3.25-5.788 5-2.648-1.75-4.523-3.434-5.788-5"/>
+  <path d="M10.464 3.314a.5.5 0 0 0-.945.049L7.921 8.956 6.464 5.314a.5.5 0 0 0-.88-.091L3.732 8H.5a.5.5 0 0 0 0 1H4a.5.5 0 0 0 .416-.223l1.473-2.209 1.647 4.118a.5.5 0 0 0 .945-.049l1.598-5.593 1.457 3.642A.5.5 0 0 0 12 9h3.5a.5.5 0 0 0 0-1h-3.162z"/></symbol><symbol id="bi-motherboard" viewBox="0 0 16 16"><path d="M11.5 2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m2 0a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m-10 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zM5 3a1 1 0 0 0-1 1h-.5a.5.5 0 0 0 0 1H4v1h-.5a.5.5 0 0 0 0 1H4a1 1 0 0 0 1 1v.5a.5.5 0 0 0 1 0V8h1v.5a.5.5 0 0 0 1 0V8a1 1 0 0 0 1-1h.5a.5.5 0 0 0 0-1H9V5h.5a.5.5 0 0 0 0-1H9a1 1 0 0 0-1-1v-.5a.5.5 0 0 0-1 0V3H6v-.5a.5.5 0 0 0-1 0zm0 1h3v3H5zm6.5 7a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
+  <path d="M1 2a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2H.5a.5.5 0 0 1-.5-.5v-1A.5.5 0 0 1 .5 9H1V8H.5a.5.5 0 0 1-.5-.5v-1A.5.5 0 0 1 .5 6H1V5H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 2zm1 11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/></symbol><symbol id="bi-graph-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07"/></symbol><symbol id="bi-people" viewBox="0 0 16 16"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></symbol><symbol id="bi-eye" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+  <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></symbol><symbol id="bi-robot" viewBox="0 0 16 16"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5M3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.6 26.6 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a.93.93 0 0 1-.765.935c-.845.147-2.34.346-4.235.346s-3.39-.2-4.235-.346A.93.93 0 0 1 3 9.219zm4.542-.827a.25.25 0 0 0-.217.068l-.92.9a25 25 0 0 1-1.871-.183.25.25 0 0 0-.068.495c.55.076 1.232.149 2.02.193a.25.25 0 0 0 .189-.071l.754-.736.847 1.71a.25.25 0 0 0 .404.062l.932-.97a25 25 0 0 0 1.922-.188.25.25 0 0 0-.068-.495c-.538.074-1.207.145-1.98.189a.25.25 0 0 0-.166.076l-.754.785-.842-1.7a.25.25 0 0 0-.182-.135"/>
+  <path d="M8.5 1.866a1 1 0 1 0-1 0V3h-2A4.5 4.5 0 0 0 1 7.5V8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1v-.5A4.5 4.5 0 0 0 10.5 3h-2zM14 7.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5A3.5 3.5 0 0 1 5.5 4h5A3.5 3.5 0 0 1 14 7.5"/></symbol><symbol id="bi-hospital" viewBox="0 0 16 16"><path d="M8.5 5.034v1.1l.953-.55.5.867L9 7l.953.55-.5.866-.953-.55v1.1h-1v-1.1l-.953.55-.5-.866L7 7l-.953-.55.5-.866.953.55v-1.1zM13.25 9a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25zM13 11.25a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm.25 1.75a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25zm-11-4a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h.5A.25.25 0 0 0 3 9.75v-.5A.25.25 0 0 0 2.75 9zm0 2a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25zM2 13.25a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25z"/>
+  <path d="M5 1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1a1 1 0 0 1 1 1v4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1zm2 14h2v-3H7zm3 0h1V3H5v12h1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1zm0-14H6v1h4zm2 7v7h3V8zm-8 7V8H1v7z"/></symbol><symbol id="bi-camera" viewBox="0 0 16 16"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/>
+  <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></symbol><symbol id="bi-lightbulb" viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></symbol><symbol id="bi-journal-text" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
+  <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+  <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/></symbol><symbol id="bi-award" viewBox="0 0 16 16"><path d="M9.669.864 8 0 6.331.864l-1.858.282-.842 1.68-1.337 1.32L2.6 6l-.306 1.854 1.337 1.32.842 1.68 1.858.282L8 12l1.669-.864 1.858-.282.842-1.68 1.337-1.32L13.4 6l.306-1.854-1.337-1.32-.842-1.68zm1.196 1.193.684 1.365 1.086 1.072L12.387 6l.248 1.506-1.086 1.072-.684 1.365-1.51.229L8 10.874l-1.355-.702-1.51-.229-.684-1.365-1.086-1.072L3.614 6l-.25-1.506 1.087-1.072.684-1.365 1.51-.229L8 1.126l1.356.702z"/>
+  <path d="M4 11.794V16l4-1 4 1v-4.206l-2.018.306L8 13.126 6.018 12.1z"/></symbol><symbol id="bi-mortarboard" viewBox="0 0 16 16"><path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917zM8 8.46 1.758 5.965 8 3.052l6.242 2.913z"/>
+  <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466zm-.068 1.873.22-.748 3.496 1.311a.5.5 0 0 0 .352 0l3.496-1.311.22.748L8 12.46z"/></symbol><symbol id="bi-gear" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/>
+  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></symbol><symbol id="bi-display" viewBox="0 0 16 16"><path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4q0 1 .25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75Q6 13 6 12H2s-2 0-2-2zm1.398-.855a.76.76 0 0 0-.254.302A1.5 1.5 0 0 0 1 4.01V10c0 .325.078.502.145.602q.105.156.302.254a1.5 1.5 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.76.76 0 0 0 .254-.302 1.5 1.5 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.76.76 0 0 0-.302-.254A1.5 1.5 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145"/></symbol><symbol id="bi-headset-vr" viewBox="0 0 16 16"><path d="M8 1.248c1.857 0 3.526.641 4.65 1.794a5 5 0 0 1 2.518 1.09C13.907 1.482 11.295 0 8 0 4.75 0 2.12 1.48.844 4.122a5 5 0 0 1 2.289-1.047C4.236 1.872 5.974 1.248 8 1.248"/>
+  <path d="M12 12a4 4 0 0 1-2.786-1.13l-.002-.002a1.6 1.6 0 0 0-.276-.167A2.2 2.2 0 0 0 8 10.5c-.414 0-.729.103-.935.201a1.6 1.6 0 0 0-.277.167l-.002.002A4 4 0 1 1 4 4h8a4 4 0 0 1 0 8"/></symbol><symbol id="bi-capsule" viewBox="0 0 16 16"><path d="M1.828 8.9 8.9 1.827a4 4 0 1 1 5.657 5.657l-7.07 7.071A4 4 0 1 1 1.827 8.9Zm9.128.771 2.893-2.893a3 3 0 1 0-4.243-4.242L6.713 5.429z"/></symbol><symbol id="bi-clipboard2-pulse" viewBox="0 0 16 16"><path d="M9.5 0a.5.5 0 0 1 .5.5.5.5 0 0 0 .5.5.5.5 0 0 1 .5.5V2a.5.5 0 0 1-.5.5h-5A.5.5 0 0 1 5 2v-.5a.5.5 0 0 1 .5-.5.5.5 0 0 0 .5-.5.5.5 0 0 1 .5-.5z"/>
+  <path d="M3 2.5a.5.5 0 0 1 .5-.5H4a.5.5 0 0 0 0-1h-.5A1.5 1.5 0 0 0 2 2.5v12A1.5 1.5 0 0 0 3.5 16h9a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 12.5 1H12a.5.5 0 0 0 0 1h.5a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5z"/>
+  <path d="M9.979 5.356a.5.5 0 0 0-.968.04L7.92 10.49l-.94-3.135a.5.5 0 0 0-.926-.08L4.69 10H4.5a.5.5 0 0 0 0 1H5a.5.5 0 0 0 .447-.276l.936-1.873 1.138 3.793a.5.5 0 0 0 .968-.04L9.58 7.51l.94 3.135A.5.5 0 0 0 11 11h.5a.5.5 0 0 0 0-1h-.128z"/></symbol><symbol id="bi-soundwave" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.5 2a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m-2 2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m4 0a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m-6 1.5A.5.5 0 0 1 5 6v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m8 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m-10 1A.5.5 0 0 1 3 7v2a.5.5 0 0 1-1 0V7a.5.5 0 0 1 .5-.5m12 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0V7a.5.5 0 0 1 .5-.5"/></symbol><symbol id="bi-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></symbol><symbol id="bi-x" viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></symbol><symbol id="bi-chevron-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/></symbol><symbol id="bi-chevron-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></symbol><symbol id="bi-check2-circle" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/>
+  <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/></symbol><symbol id="bi-geo-alt" viewBox="0 0 16 16"><path d="M12.166 8.94c-.524 1.062-1.234 2.12-1.96 3.07A32 32 0 0 1 8 14.58a32 32 0 0 1-2.206-2.57c-.726-.95-1.436-2.008-1.96-3.07C3.304 7.867 3 6.862 3 6a5 5 0 0 1 10 0c0 .862-.305 1.867-.834 2.94M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10"/>
+  <path d="M8 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4m0 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></symbol><symbol id="bi-telephone" viewBox="0 0 16 16"><path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></symbol><symbol id="bi-envelope" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></symbol><symbol id="bi-arrow-up-short" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5"/></symbol><symbol id="bi-person" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/></symbol></svg>
+<header class="header" id="header">
+  <div class="container">
+    <a class="logo" href="#hero"><b>BAT<span>LAB</span></b><small>腦與AI科技實驗室</small></a>
+    <nav class="navmenu" id="navmenu">
+      <a href="#hero">首頁</a>
+      <a href="#about">關於我們</a>
+      <a href="#advisor">指導教授</a>
+      <a href="#research">研究</a>
+      <a href="#team">成員</a>
+      <a href="#news">最新消息</a>
+      <a href="#courses">課程</a>
+      <a href="#faq">常見問題</a>
+      <a href="#contact">聯絡我們</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="開啟選單" aria-expanded="false"><i class="bi"><svg aria-hidden="true"><use href="#bi-list"/></svg></i></button>
+  </div>
+</header>
+
+<main>
+<!-- ======= 首屏 ======= -->
+<section class="hero" id="hero">
+  <div class="waves" aria-hidden="true">
+  <div class="wl w1" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C80.0%20L20%2C83.8%20L40%2C87.5%20L60%2C91.0%20L80%2C94.1%20L100%2C96.9%20L120%2C99.1%20L140%2C100.7%20L160%2C101.7%20L180%2C102.0%20L200%2C101.7%20L220%2C100.7%20L240%2C99.1%20L260%2C96.9%20L280%2C94.1%20L300%2C91.0%20L320%2C87.5%20L340%2C83.8%20L360%2C80.0%20L380%2C76.2%20L400%2C72.5%20L420%2C69.0%20L440%2C65.9%20L460%2C63.1%20L480%2C60.9%20L500%2C59.3%20L520%2C58.3%20L540%2C58.0%20L560%2C58.3%20L580%2C59.3%20L600%2C60.9%20L620%2C63.1%20L640%2C65.9%20L660%2C69.0%20L680%2C72.5%20L700%2C76.2%20L720%2C80.0%20L740%2C83.8%20L760%2C87.5%20L780%2C91.0%20L800%2C94.1%20L820%2C96.9%20L840%2C99.1%20L860%2C100.7%20L880%2C101.7%20L900%2C102.0%20L920%2C101.7%20L940%2C100.7%20L960%2C99.1%20L980%2C96.9%20L1000%2C94.1%20L1020%2C91.0%20L1040%2C87.5%20L1060%2C83.8%20L1080%2C80.0%20L1100%2C76.2%20L1120%2C72.5%20L1140%2C69.0%20L1160%2C65.9%20L1180%2C63.1%20L1200%2C60.9%20L1220%2C59.3%20L1240%2C58.3%20L1260%2C58.0%20L1280%2C58.3%20L1300%2C59.3%20L1320%2C60.9%20L1340%2C63.1%20L1360%2C65.9%20L1380%2C69.0%20L1400%2C72.5%20L1420%2C76.2%20L1440%2C80.0%20L1440%2C200%20Z%22%20fill%3D%22%23d3eff4%22/%3E%3C/svg%3E")'></div>
+  <div class="wl w2" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C110.0%20L20%2C114.1%20L40%2C118.0%20L60%2C121.3%20L80%2C123.9%20L100%2C125.5%20L120%2C126.0%20L140%2C125.5%20L160%2C123.9%20L180%2C121.3%20L200%2C118.0%20L220%2C114.1%20L240%2C110.0%20L260%2C105.9%20L280%2C102.0%20L300%2C98.7%20L320%2C96.1%20L340%2C94.5%20L360%2C94.0%20L380%2C94.5%20L400%2C96.1%20L420%2C98.7%20L440%2C102.0%20L460%2C105.9%20L480%2C110.0%20L500%2C114.1%20L520%2C118.0%20L540%2C121.3%20L560%2C123.9%20L580%2C125.5%20L600%2C126.0%20L620%2C125.5%20L640%2C123.9%20L660%2C121.3%20L680%2C118.0%20L700%2C114.1%20L720%2C110.0%20L740%2C105.9%20L760%2C102.0%20L780%2C98.7%20L800%2C96.1%20L820%2C94.5%20L840%2C94.0%20L860%2C94.5%20L880%2C96.1%20L900%2C98.7%20L920%2C102.0%20L940%2C105.9%20L960%2C110.0%20L980%2C114.1%20L1000%2C118.0%20L1020%2C121.3%20L1040%2C123.9%20L1060%2C125.5%20L1080%2C126.0%20L1100%2C125.5%20L1120%2C123.9%20L1140%2C121.3%20L1160%2C118.0%20L1180%2C114.1%20L1200%2C110.0%20L1220%2C105.9%20L1240%2C102.0%20L1260%2C98.7%20L1280%2C96.1%20L1300%2C94.5%20L1320%2C94.0%20L1340%2C94.5%20L1360%2C96.1%20L1380%2C98.7%20L1400%2C102.0%20L1420%2C105.9%20L1440%2C110.0%20L1440%2C200%20Z%22%20fill%3D%22%23c2e7ee%22/%3E%3C/svg%3E")'></div>
+  <div class="wl w3" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C150.0%20L20%2C153.4%20L40%2C156.4%20L60%2C158.7%20L80%2C159.8%20L100%2C159.8%20L120%2C158.7%20L140%2C156.4%20L160%2C153.4%20L180%2C150.0%20L200%2C146.6%20L220%2C143.6%20L240%2C141.3%20L260%2C140.2%20L280%2C140.2%20L300%2C141.3%20L320%2C143.6%20L340%2C146.6%20L360%2C150.0%20L380%2C153.4%20L400%2C156.4%20L420%2C158.7%20L440%2C159.8%20L460%2C159.8%20L480%2C158.7%20L500%2C156.4%20L520%2C153.4%20L540%2C150.0%20L560%2C146.6%20L580%2C143.6%20L600%2C141.3%20L620%2C140.2%20L640%2C140.2%20L660%2C141.3%20L680%2C143.6%20L700%2C146.6%20L720%2C150.0%20L740%2C153.4%20L760%2C156.4%20L780%2C158.7%20L800%2C159.8%20L820%2C159.8%20L840%2C158.7%20L860%2C156.4%20L880%2C153.4%20L900%2C150.0%20L920%2C146.6%20L940%2C143.6%20L960%2C141.3%20L980%2C140.2%20L1000%2C140.2%20L1020%2C141.3%20L1040%2C143.6%20L1060%2C146.6%20L1080%2C150.0%20L1100%2C153.4%20L1120%2C156.4%20L1140%2C158.7%20L1160%2C159.8%20L1180%2C159.8%20L1200%2C158.7%20L1220%2C156.4%20L1240%2C153.4%20L1260%2C150.0%20L1280%2C146.6%20L1300%2C143.6%20L1320%2C141.3%20L1340%2C140.2%20L1360%2C140.2%20L1380%2C141.3%20L1400%2C143.6%20L1420%2C146.6%20L1440%2C150.0%20L1440%2C200%20Z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E")'></div>
+</div>
+  <div class="container">
+    <h1 data-anim="zoom" data-key="首頁標題">歡迎來到 <span>BATLAB</span></h1>
+    <div class="sub" data-anim="fade-up" data-delay="100" data-key="首頁副標題">Brain and AI Tech Lab｜國立陽明交通大學 電控工程研究所</div>
+    <p class="desc" data-anim="fade-up" data-delay="200" data-key="首頁介紹">我們結合腦波訊號處理、機器學習與醫療器材開發，研究憂鬱症、失智症等腦疾病的輔助診斷，以及腦機介面的應用。</p>
+    <div data-anim="fade-up" data-delay="300"><a class="btn" href="#about">認識我們</a><a class="btn btn-line" href="#faq">加入實驗室</a></div>
+    <svg class="eeg-line" viewBox="0 0 560 56" aria-hidden="true"><path d="M0,28.0 L4,28.0 L8,28.0 L12,28.0 L16,28.0 L20,28.0 L24,28.0 L28,28.0 L32,28.0 L36,28.0 L40,28.0 L44,28.0 L48,28.0 L52,28.0 L56,28.0 L60,28.0 L64,28.0 L68,28.0 L72,28.0 L76,28.0 L80,28.0 L84,28.0 L88,28.0 L92,28.0 L96,28.0 L100,28.0 L104,28.0 L108,28.6 L112,28.9 L116,26.9 L120,27.0 L124,27.0 L128,27.3 L132,31.5 L136,29.9 L140,27.1 L144,27.1 L148,23.1 L152,27.3 L156,32.8 L160,29.9 L164,31.1 L168,25.8 L172,20.1 L176,28.0 L180,29.5 L184,10.3 L188,13.5 L192,1.5 L196,15.9 L200,41.4 L204,40.7 L208,52.8 L212,35.4 L216,25.0 L220,26.0 L224,18.8 L228,23.8 L232,37.8 L236,32.5 L240,32.1 L244,26.9 L248,14.6 L252,25.9 L256,31.9 L260,32.4 L264,39.2 L268,24.4 L272,17.6 L276,25.3 L280,23.8 L284,36.2 L288,39.5 L292,24.6 L296,24.9 L300,20.0 L304,20.9 L308,37.8 L312,34.5 L316,30.6 L320,28.8 L324,15.7 L328,23.5 L332,32.9 L336,31.1 L340,37.1 L344,27.6 L348,18.1 L352,25.5 L356,25.5 L360,32.1 L364,37.8 L368,26.5 L372,24.7 L376,24.0 L380,22.3 L384,33.1 L388,33.3 L392,28.8 L396,28.9 L400,22.3 L404,24.3 L408,30.7 L412,29.5 L416,31.3 L420,28.9 L424,24.2 L428,26.8 L432,27.6 L436,28.6 L440,30.3 L444,28.0 L448,27.4 L452,27.7 L456,27.7 L460,28.0 L464,28.0 L468,28.0 L472,28.0 L476,28.0 L480,28.0 L484,28.0 L488,28.0 L492,28.0 L496,28.0 L500,28.0 L504,28.0 L508,28.0 L512,28.0 L516,28.0 L520,28.0 L524,28.0 L528,28.0 L532,28.0 L536,28.0 L540,28.0 L544,28.0 L548,28.0 L552,28.0 L556,28.0 L560,28.0"/></svg>
+  </div>
+</section>
+
+<section class="featured">
+  <div class="container"><div class="grid" id="featuredGrid"><div class="feature" data-anim="fade-up" data-delay="0"><i class="bi"><svg aria-hidden="true"><use href="#bi-activity"/></svg></i><h3>腦疾病腦波輔助診斷</h3><p>憂鬱症・雙極性疾患・MCI・失智症</p></div><div class="feature" data-anim="fade-up" data-delay="100"><i class="bi"><svg aria-hidden="true"><use href="#bi-cpu"/></svg></i><h3>腦機介面</h3><p>運動想像・CSP・VR</p></div><div class="feature" data-anim="fade-up" data-delay="200"><i class="bi"><svg aria-hidden="true"><use href="#bi-diagram-3"/></svg></i><h3>臨床腦波的機器學習</h3><p>GAN・VAE・SVDD・注意力機制</p></div><div class="feature" data-anim="fade-up" data-delay="300"><i class="bi"><svg aria-hidden="true"><use href="#bi-lightning-charge"/></svg></i><h3>壓力與認知狀態</h3><p>實驗設計・收案・生理訊號</p></div></div></div>
+</section>
+
+<!-- ======= 關於 ======= -->
+<section class="sec" id="about">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>關於我們</h2><p data-key="關於我們副標題">腦與AI科技實驗室由劉益宏教授於 2023 年在陽明交大電控所成立</p></div>
+    <div class="about">
+      <div data-anim="left">
+        <h3 data-key="關於我們標題">從腦波看見大腦的狀態</h3>
+        <div id="aboutBody"><p>實驗室以神經生理訊號處理與機器學習為核心，研究涵蓋腦波實驗設計、受試者收案、訊號分析與模型開發，並應用在腦疾病輔助診斷、腦機介面與醫療器材。</p></div>
+        <p data-key="成果說明">劉益宏教授創立的宏智生醫，把實驗室的腦波研究做成醫療產品：</p>
+        <ul class="check" id="achievements">
+          <li><i class="bi"><svg aria-hidden="true"><use href="#bi-check2-circle"/></svg></i>腦波輔助憂鬱症診斷技術獲 2024 年國家生技獎</li>
+          <li><i class="bi"><svg aria-hidden="true"><use href="#bi-check2-circle"/></svg></i>憂鬱症輔助診斷軟體「憂可視」取得衛福部軟體醫材上市許可</li>
+          <li><i class="bi"><svg aria-hidden="true"><use href="#bi-check2-circle"/></svg></i>八通道腦波儀取得美國 FDA 第二類醫療器材許可</li>
+        </ul>
+      </div>
+      <div class="stats" data-anim="right">
+        <div class="stat"><div class="num" data-count="6" id="statTopics">0</div><div class="lab">研究方向</div></div>
+        <div class="stat"><div class="num" data-count-members="current">0</div><div class="lab">在學成員</div></div>
+        <div class="stat"><div class="num" data-count-members="alumni">0</div><div class="lab">畢業校友</div></div>
+        <div class="stat"><div class="num" data-count="2" data-key-count="數字四數值">0</div><div class="lab" data-key="數字四名稱">取得認證的醫療產品</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 指導教授 ======= -->
+<section class="sec soft" id="advisor">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>指導教授</h2></div>
+    <div class="advisor">
+      <div class="photo" data-anim="left"><div class="frame"><img src="pi.jpg" alt="指導教授照片" class="needs-fallback" id="piPhoto"></div></div>
+      <div data-anim="right">
+        <h3 id="piName">劉益宏 教授</h3>
+        <div class="role" id="piRole">國立陽明交通大學 電控工程研究所 教授</div>
+        <div class="tabs" data-tabs="pi">
+          <button class="active" data-pane="pi-1">研究專長</button>
+          <button data-pane="pi-2">學歷</button>
+          <button data-pane="pi-3">經歷</button>
+          <button data-pane="pi-4">榮譽與服務</button>
+          <button data-pane="pi-5">聯絡方式</button>
+        </div>
+        <div class="pane active" id="pi-1"><div class="chips">
+          <span>神經生理信號處理與分析（腦電、肌電）</span><span>腦機介面</span><span>腦疾病腦波輔助診斷（失智症、憂鬱症）</span><span>機器學習</span><span>醫療機電整合</span><span>智慧醫療器材開發與產品化</span><span>智慧型系統診斷</span><span>自動化影像檢測</span>
+        </div></div>
+        <div class="pane" id="pi-2"><ul class="tl"><li><span class="y">博士</span><span>國立臺灣大學 機械工程學系</span></li><li><span class="y">碩士</span><span>國立臺灣大學</span></li><li><span class="y">學士</span><span>國立成功大學</span></li></ul></div>
+        <div class="pane" id="pi-3"><ul class="tl"><li><span class="y">2023.08 至今</span><span>國立陽明交通大學 電控所 教授</span></li><li><span class="y">2020.08–2023.07</span><span>國立臺灣科技大學 機械系 教授</span></li><li><span class="y">2019.02–2020.07</span><span>國立臺北科技大學 機械系 教授</span></li><li><span class="y">2017.03–2020.07</span><span>國立臺北科技大學 副研發長</span></li><li><span class="y">2015.02–2019.01</span><span>國立臺北科技大學 機械系 副教授</span></li><li><span class="y">2003.08–2015.01</span><span>中原大學 機械系 助理教授、副教授</span></li><li><span class="y">1996.10–1997.07</span><span>國立臺灣大學 造船及海洋工程系 助教</span></li></ul></div>
+        <div class="pane" id="pi-4"><ul class="tl"><li><span class="y">榮譽</span><span>國家新創獎</span></li><li><span class="y">榮譽</span><span>科技部創新創業激勵計畫（FITI）創業傑出獎</span></li><li><span class="y">榮譽</span><span>宏智生醫腦波輔助憂鬱症診斷技術，2024 年國家生技獎</span></li><li><span class="y">2019 至今</span><span>宏智生醫 創辦人</span></li><li><span class="y">2025</span><span>IEEE Sensors Journal, Associate Editor</span></li><li><span class="y">2013 至今</span><span>IEEE SMC TC on Medical Mechatronics, Co-chair</span></li><li><span class="y">2012 至今</span><span>Journal of Neuroscience and Neuroengineering, Associate Editor</span></li><li><span class="y">訪問學者</span><span>早稻田大學（2014）、中國科學院（2011）、美國辛辛那提大學（2007）</span></li></ul></div>
+        <div class="pane" id="pi-5"><dl class="kv">
+          <dt>研究室</dt><dd>EE737</dd>
+          <dt>電話</dt><dd>03-5712121 #54383</dd>
+          <dt>Email</dt><dd><a href="mailto:yhliu182@nycu.edu.tw">yhliu182@nycu.edu.tw</a></dd>
+        </dl></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 研究 ======= -->
+<section class="sec" id="research">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>研究</h2><p>從腦波訊號出發，延伸到臨床診斷、人機互動與工業應用</p></div>
+    <div class="tabs center-tabs" data-tabs="research" id="researchTabs">
+      <button class="active" data-pane="rs-1">研究方向</button>
+      <button data-pane="rs-2" data-needs="publications">論文發表</button>
+    </div>
+    <div class="pane active" id="rs-1"><div class="research-grid" id="researchGrid"><div class="rcard" data-anim="fade-up" data-delay="0"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-activity"/></svg></i></div><h3>腦疾病腦波輔助診斷</h3><p>用腦電圖區分重鬱症與第二型雙極性疾患，並從腦波與血液指標預測輕度認知障礙在一年內轉為失智症的風險。</p><div class="kw">憂鬱症・雙極性疾患・MCI・失智症</div></div><div class="rcard" data-anim="fade-up" data-delay="100"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-cpu"/></svg></i></div><h3>腦機介面</h3><p>解碼運動想像時的腦波，讓使用者能用腦波操作電腦與虛擬實境，應用在復健訓練。</p><div class="kw">運動想像・CSP・VR</div></div><div class="rcard" data-anim="fade-up" data-delay="200"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-diagram-3"/></svg></i></div><h3>臨床腦波的機器學習</h3><p>臨床腦波資料量少、類別不平衡，我們用生成模型補足資料，並研究異常偵測與特徵選擇。</p><div class="kw">GAN・VAE・SVDD・注意力機制</div></div><div class="rcard" data-anim="fade-up" data-delay="0"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-lightning-charge"/></svg></i></div><h3>壓力與認知狀態</h3><p>以心算作業誘發壓力並同步記錄腦波，找出能反映壓力與認知負荷的指標。</p><div class="kw">實驗設計・收案・生理訊號</div></div><div class="rcard" data-anim="fade-up" data-delay="100"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-heart-pulse"/></svg></i></div><h3>醫療器材開發</h3><p>把演算法和硬體整合成腦波儀與軟體醫材，並走完法規認證流程。</p><div class="kw">醫療機電整合・軟體醫材</div></div><div class="rcard" data-anim="fade-up" data-delay="200"><div class="ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-motherboard"/></svg></i></div><h3>工業訊號與影像檢測</h3><p>把訊號處理與機器學習用在自動化光學檢測、半導體先進封裝製程資料與機台異常訊號分析。</p><div class="kw">AOI・CoWoS・異常偵測</div></div></div></div>
+    <div class="pane" id="rs-2"><div class="pubs" data-render="publications"></div></div>
+  </div>
+</section>
+
+<!-- ======= 成員 ======= -->
+<section class="sec soft" id="team">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>實驗室成員</h2><p data-render="member-summary">&nbsp;</p></div>
+    <div class="tabs center-tabs" id="memberFilter"></div>
+    <div class="members" data-render="members"></div>
+  </div>
+</section>
+
+<!-- ======= 消息 ======= -->
+<section class="sec" id="news">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>最新消息</h2><p>獲獎、論文、活動與實驗室動態</p></div>
+    <div class="news" data-render="news"></div>
+  </div>
+</section>
+
+<!-- ======= 課程 ======= -->
+<section class="sec soft" id="courses">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>課程介紹</h2><p>劉益宏教授在陽明交大開設的課程</p></div>
+    <div class="courses" id="courseList">
+      <div class="course" data-anim="fade-up">
+        <h3>計算神經科學</h3>
+        <p>透過基礎知識、論文研讀與專題實作，理解跨領域的神經科學與腦機介面研究，並能自己動手做。</p>
+        <div class="more">
+          <ol>
+            <li><b>基礎知識（4–5 週）</b>：腦電圖量測與處理、常用腦波特徵與資料收集流程</li>
+            <li><b>論文研讀（3 週）</b>：計算神經科學與腦機介面的近期論文</li>
+            <li><b>專題實作（4–5 週）</b>：自訂題目，分析腦波資料並提出方法，期末報告</li>
+          </ol>
+          <p>評分：心得報告 10%、作業 30%、論文研讀報告 20%、每週專題進度 20%、期末專題報告 20%</p>
+        </div>
+        <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+      </div>
+      <div class="course" data-anim="fade-up" data-delay="100">
+        <h3>機器學習</h3>
+        <p>課程大綱與開課學期請查詢<a href="https://timetable.nycu.edu.tw/" target="_blank" rel="noopener">陽明交大課程時間表</a>。</p>
+      </div>
+      <div class="course" data-anim="fade-up" data-delay="200">
+        <h3>線性代數</h3>
+        <p>課程大綱與開課學期請查詢<a href="https://timetable.nycu.edu.tw/" target="_blank" rel="noopener">陽明交大課程時間表</a>。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 常見問題 ======= -->
+<section class="sec" id="faq">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>常見問題</h2><p>想加入實驗室的同學可以先看這裡</p></div>
+    <div class="faq" id="faqList">
+      <div class="faq-item open" data-anim="fade-up"><button>加入實驗室需要什麼背景？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+        <div class="ans"><div>電機、電控、機械、資工、生醫工程等背景都可以。對腦波、訊號處理或機器學習有興趣最重要；會 Python 或 MATLAB 上手會比較快，不會也可以進來再學。</div></div></div>
+      <div class="faq-item" data-anim="fade-up" data-delay="100"><button>加入後會做哪些事？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+        <div class="ans"><div>設計腦波實驗並收案、做訊號前處理與特徵擷取、訓練和評估模型，以及讀論文、寫論文與投稿。</div></div></div>
+      <div class="faq-item" data-anim="fade-up" data-delay="200"><button>想進一步了解，要怎麼聯絡？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+        <div class="ans"><div>歡迎寄信給劉益宏教授 <a href="mailto:yhliu182@nycu.edu.tw">yhliu182@nycu.edu.tw</a>，或直接到工程五館 819 室找學長姐聊聊。</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======= 聯絡 ======= -->
+<section class="sec soft" id="contact">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><h2>聯絡我們</h2></div>
+    <div class="contact-boxes" data-render="contact"></div>
+    <div class="map" data-anim="fade-up"><iframe loading="lazy" title="工程五館位置" src="https://www.google.com/maps?q=%E5%9C%8B%E7%AB%8B%E9%99%BD%E6%98%8E%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%B8%E5%B7%A5%E7%A8%8B%E4%BA%94%E9%A4%A8&output=embed"></iframe></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="cols">
+      <div>
+        <a class="logo" href="#hero"><b>BAT<span>LAB</span></b></a>
+        <div>腦與AI科技實驗室 Brain and AI Tech Lab</div>
+        <div>國立陽明交通大學 電控工程研究所</div>
+      </div>
+      <div>
+        <h4>網站導覽</h4>
+        <ul><li><a href="#about">關於我們</a></li><li><a href="#research">研究</a></li><li><a href="#team">成員</a></li><li><a href="#news">最新消息</a></li></ul>
+      </div>
+      <div>
+        <h4>聯絡資訊</h4>
+        <ul data-render="footer-contact"></ul>
+      </div>
+    </div>
+    <div class="copy">© <span id="year"></span> BATLAB 腦與AI科技實驗室</div>
+  </div>
+</footer>
+
+<a href="#hero" class="to-top" id="toTop" aria-label="回到頂端"><i class="bi"><svg aria-hidden="true"><use href="#bi-arrow-up-short"/></svg></i></a>
+
+<!-- ======================= 程式（一般不用改） ======================= -->
+<script>
+/* 試算表讀不到時使用的內建資料 */
+const FALLBACK = {
+ "members": {
+  "current": [
+   {
+    "group": "碩士班二年級",
+    "members": [
+     {
+      "name": "涂展瑜",
+      "photo": null,
+      "topic": null,
+      "email": null
+     },
+     {
+      "name": "林祐晨",
+      "photo": null,
+      "topic": null,
+      "email": null
+     },
+     {
+      "name": "洪緯庭",
+      "photo": null,
+      "topic": null,
+      "email": null
+     },
+     {
+      "name": "李名瑋",
+      "photo": null,
+      "topic": null,
+      "email": null
+     }
+    ]
+   },
+   {
+    "group": "碩士班一年級",
+    "members": [
+     {
+      "name": "姓名待補",
+      "photo": null,
+      "topic": null,
+      "email": null
+     },
+     {
+      "name": "姓名待補",
+      "photo": null,
+      "topic": null,
+      "email": null
+     }
+    ]
+   }
+  ],
+  "alumni": [
+   {
+    "group": "二代",
+    "members": [
+     {
+      "name": "紀柏謙",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "陽明交大 電機工程學系",
+      "topic": null
+     },
+     {
+      "name": "楊傑凱",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "臺灣科技大學 機械工程系",
+      "topic": null
+     },
+     {
+      "name": "郭達樺",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "中山大學 機械與機電工程學系",
+      "topic": "GAN、SVDD、MDD / BD-II 腦波分類、CoWoS"
+     },
+     {
+      "name": "王致鈞",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "臺北科技大學 機械工程系",
+      "topic": "腦機介面、VR、運動想像、遊戲設計"
+     },
+     {
+      "name": "陳立妤",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "高雄師範大學 電機工程學系",
+      "topic": "CSP、GUI 開發"
+     }
+    ]
+   },
+   {
+    "group": "初代",
+    "members": [
+     {
+      "name": "顏丞濬",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "成功大學 系統及船舶機電工程學系",
+      "topic": null
+     },
+     {
+      "name": "徐煒彤",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "臺北科技大學 電機工程系",
+      "topic": "MDD / BD-II、VAE、CoWoS"
+     },
+     {
+      "name": "胡弘沅",
+      "degree": "陽明交大 電控工程研究所 碩士",
+      "bachelor": "中山大學 機械與機電工程學系",
+      "topic": "認知功能障礙、GAN"
+     }
+    ]
+   },
+   {
+    "group": "零代",
+    "members": [
+     {
+      "name": "官韋宏",
+      "degree": "臺灣科技大學 機械工程系 碩士",
+      "bachelor": "臺灣科技大學 機械工程系",
+      "topic": "機台異常訊號分析、腦波與認知障礙、特徵選擇、自注意力機制"
+     }
+    ]
+   }
+  ]
+ },
+ "news": [
+  {
+   "date": "2026-12",
+   "tag": "實驗室",
+   "title": "實驗室網站改版上線",
+   "text": "新網站整理了研究主題、成員與課程資訊，歡迎對腦波與 AI 研究有興趣的同學參觀。"
+  },
+  {
+   "date": 2025,
+   "tag": "學術服務",
+   "title": "劉益宏教授擔任 IEEE Sensors Journal 副編輯（Associate Editor）"
+  },
+  {
+   "date": 2024,
+   "tag": "獲獎",
+   "title": "宏智生醫「腦波輔助憂鬱症診斷技術」榮獲 2024 年國家生技獎",
+   "text": "由劉益宏教授創立的新創公司，將實驗室的腦波 AI 研究轉化為臨床產品。"
+  },
+  {
+   "date": "2023-08",
+   "tag": "實驗室",
+   "title": "劉益宏教授加入陽明交大電控所，腦與 AI 科技實驗室（BATLAB）成立"
+  }
+ ],
+ "publications": [],
+ "site": {
+  "name": "腦與AI科技實驗室",
+  "name_en": "Brain and AI Tech Lab",
+  "short": "BATLAB",
+  "university": "國立陽明交通大學 電控工程研究所",
+  "address": "(300) 新竹市東區大學路1001號 工程五館 819室",
+  "phone": "03-5712121 #54420",
+  "email": "yhliu182@nycu.edu.tw",
+  "google_scholar": null,
+  "orcid": null
+ }
+};
+
+const ICON_SET = new Set(["bi-activity", "bi-cpu", "bi-diagram-3", "bi-lightning-charge", "bi-heart-pulse", "bi-motherboard", "bi-graph-up", "bi-people", "bi-eye", "bi-robot", "bi-hospital", "bi-camera", "bi-lightbulb", "bi-journal-text", "bi-award", "bi-mortarboard", "bi-gear", "bi-display", "bi-headset-vr", "bi-capsule", "bi-clipboard2-pulse", "bi-soundwave", "bi-list", "bi-x", "bi-chevron-down", "bi-chevron-up", "bi-check2-circle", "bi-geo-alt", "bi-telephone", "bi-envelope", "bi-arrow-up-short", "bi-person"]);
+const ICON = (n) => `<i class="bi"><svg aria-hidden="true"><use href="#${ICON_SET.has(n) ? n : "bi-activity"}"/></svg></i>`;
+
+
+// 連結只允許 http(s)、mailto 或站內路徑，避免試算表被填入惡意連結
+const safeUrl = (u) => { u = String(u || "").trim(); return /^(https?:\/\/|mailto:|[\w.\/-]+$)/i.test(u) && !/^javascript:/i.test(u) ? u : ""; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+
+const dateKey = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : (String(d ?? "") + "-00-00").slice(0, 10));
+function dateParts(d) {
+  const k = dateKey(d).split("-");
+  return { y: k[0], m: k[1] !== "00" ? k[1] : "", d: k[2] !== "00" ? k[2] : "" };
+}
+
+/* ==========================================================
+   資料來源：Google 試算表（site.yml 填了 google_sheet_id 時）
+   沒填的話改讀同一層的 .yml 檔
+   ========================================================== */
+const SHEET_TABS = { members: "成員", news: "消息", publications: "論文" };
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map((h) => h.trim());
+  return rows
+    .filter((r) => r.some((v) => v.trim() !== ""))
+    .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+const REQUIRED = { members: "姓名", news: "標題", publications: "題目" };
+
+// 讀取一個分頁；第一列沒有指定欄位名稱時視為讀取失敗（避免讀到別的分頁）
+async function loadSheet(id, tab, mustHave) {
+  const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`試算表分頁「${tab}」讀取失敗（${r.status}）`);
+  const rows = parseCSV(await r.text());
+  if (mustHave && rows.length && !(mustHave in rows[0])) throw new Error(`分頁「${tab}」找不到「${mustHave}」欄位`);
+  return rows;
+}
+
+async function sheetId() { return SHEET_ID.trim(); }
+
+// 照片欄位可以填：Google 雲端硬碟分享連結、完整網址，或跟網站放在同一層的圖片檔名
+function photoUrl(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  const drive = v.match(/\/d\/([\w-]{20,})/) || v.match(/[?&]id=([\w-]{20,})/);
+  if (drive && /google\.com/.test(v)) return `https://lh3.googleusercontent.com/d/${drive[1]}=w600`;
+  if (/^https:\/\//.test(v)) return v;
+  if (/[^\w.\-]/.test(v)) return "";
+  return v;
+}
+
+function normDate(v) {
+  const m = String(v || "").trim().match(/^(\d{4})(?:[\/.\-](\d{1,2}))?(?:[\/.\-](\d{1,2}))?/);
+  if (!m) return String(v || "");
+  return [m[1], m[2] && m[2].padStart(2, "0"), m[3] && m[3].padStart(2, "0")].filter(Boolean).join("-");
+}
+
+const dataCache = {};
+function getData(kind) {
+  if (!dataCache[kind]) dataCache[kind] = (async () => {
+    const id = SHEET_ID.trim();
+    if (id) {
+      try {
+        const rows = await loadSheet(id, SHEET_TABS[kind], REQUIRED[kind]);
+        if (kind === "members") {
+          const out = { current: [], alumni: [] };
+          rows.forEach((r) => {
+            if (!r["姓名"]) return;
+            const list = r["狀態"] === "畢業" ? out.alumni : out.current;
+            const gname = r["分組"] || (r["狀態"] === "畢業" ? "校友" : "成員");
+            let g = list.find((x) => x.group === gname);
+            if (!g) list.push((g = { group: gname, members: [] }));
+            g.members.push({ name: r["姓名"], photo: photoUrl(r["照片"]), topic: r["研究題目"], email: r["Email"], degree: r["碩士學歷"], bachelor: r["大學學歷"] });
+          });
+          return out;
+        }
+        if (kind === "news") return rows.filter((r) => r["標題"]).map((r) => ({ date: normDate(r["日期"]), tag: r["分類"], title: r["標題"], text: r["說明"], link: r["連結"] }));
+        if (kind === "publications") return rows.filter((r) => r["題目"]).map((r) => ({ year: r["年份"], type: r["類型"], authors: r["作者"], title: r["題目"], venue: r["期刊或會議"], link: r["連結"] }));
+      } catch (e) {
+        console.error(`讀取 Google 試算表失敗，改用網頁內建資料。請確認試算表已設成「知道連結的任何人都能檢視」，且分頁名稱為「${SHEET_TABS[kind]}」。`, e);
+      }
+    }
+    const y = JSON.parse(JSON.stringify(FALLBACK[kind] || null));
+    if (kind === "members" && y) {
+      [...(y.current || []), ...(y.alumni || [])].forEach((g) => (g.members || []).forEach((m) => { m.photo = photoUrl(m.photo); }));
+    }
+    return y;
+  })();
+  return dataCache[kind];
+}
+
+/* ---------- 捲動淡入 ---------- */
+let io;
+function watchAnim(root = document) {
+  io = io || new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    setTimeout(() => el.classList.add("in"), Number(el.dataset.delay) || 0);
+    io.unobserve(el);
+  }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  root.querySelectorAll("[data-anim]:not(.in)").forEach((el) => io.observe(el));
+}
+
+/* ---------- 數字動畫 ---------- */
+function countUp(el, target) {
+  if (!target) { el.textContent = "0"; return; }
+  const ob = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    ob.disconnect();
+    const t0 = performance.now(), dur = 1200;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.5 });
+  ob.observe(el);
+}
+
+/* ---------- 頁首、選單、回到頂端 ---------- */
+function setupChrome() {
+  const header = document.getElementById("header");
+  const toTop = document.getElementById("toTop");
+  const nav = document.getElementById("navmenu");
+  const toggle = document.getElementById("navToggle");
+  const links = [...nav.querySelectorAll("a")];
+  const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle("scrolled", y > 40);
+    toTop.classList.toggle("show", y > 500);
+    let cur = 0;
+    sections.forEach((s, i) => { if (s && s.offsetTop - 120 <= y) cur = i; });
+    if (window.innerHeight + y >= document.body.scrollHeight - 4) cur = sections.length - 1;
+    links.forEach((a, i) => a.classList.toggle("active", i === cur));
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open);
+    toggle.innerHTML = `${ICON(open ? "bi-x" : "bi-list")}`;
+  });
+  links.forEach((a) => a.addEventListener("click", () => {
+    nav.classList.remove("open");
+    toggle.innerHTML = `${ICON("bi-list")}`;
+  }));
+  document.getElementById("year").textContent = new Date().getFullYear();
+}
+
+/* ---------- 分頁、課程展開、常見問題 ---------- */
+function setupInteractions() {
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tabs] button[data-pane]");
+    if (tab) {
+      const bar = tab.parentElement;
+      bar.querySelectorAll("button[data-pane]").forEach((x) => {
+        x.classList.toggle("active", x === tab);
+        document.getElementById(x.dataset.pane).classList.toggle("active", x === tab);
+      });
+      return;
+    }
+    const more = e.target.closest("[data-more]");
+    if (more) {
+      const open = more.closest(".course").classList.toggle("open");
+      more.innerHTML = open ? `收合 ${ICON("bi-chevron-up")}` : `查看課程內容 ${ICON("bi-chevron-down")}`;
+      return;
+    }
+    const q = e.target.closest(".faq-item > button");
+    if (q) q.parentElement.classList.toggle("open");
+  });
+}
+
+/* ---------- 照片載入失敗時的替代圖 ---------- */
+const PERSON = `<div class="ph-icon">${ICON("bi-person")}</div>`;
+window.batPhotoFallback = (img) => { img.outerHTML = PERSON; };
+
+/* ==========================================================
+   網站文字：從試算表的「基本資料、研究方向、成果、教授、課程、常見問題」分頁讀取
+   某個分頁讀不到或是空的，就保留 index.html 裡原本的內容
+   ========================================================== */
+const paras = (t) => String(t || "").split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
+const lis = (rows) => rows.map((r) => `<li><span class="y">${esc(r["項目"])}</span><span>${esc(r["內容"])}</span></li>`).join("");
+let SETTINGS = {};
+
+async function tryTab(id, tab, col) {
+  try { return await loadSheet(id, tab, col); }
+  catch (e) { console.warn(`試算表分頁「${tab}」沒有讀到，使用網頁原本的內容。`, e.message); return []; }
+}
+
+async function applySheetContent() {
+  const id = await sheetId();
+  if (!id) return;
+  const [base, topics, wins, pi, courses, faq] = await Promise.all([
+    tryTab(id, "基本資料", "欄位"), tryTab(id, "研究方向", "名稱"), tryTab(id, "成果", "內容"),
+    tryTab(id, "教授", "分類"), tryTab(id, "課程", "課程名稱"), tryTab(id, "常見問題", "問題"),
+  ]);
+
+  // 基本資料：欄位 / 內容
+  base.forEach((r) => { if (r["欄位"] && r["內容"]) SETTINGS[r["欄位"]] = r["內容"]; });
+  document.querySelectorAll("[data-key]").forEach((el) => {
+    const v = SETTINGS[el.dataset.key];
+    if (!v) return;
+    if (el.dataset.key === "首頁標題" && v.includes("BATLAB")) el.innerHTML = esc(v).replace("BATLAB", "<span>BATLAB</span>");
+    else el.textContent = v;
+  });
+  document.querySelectorAll("[data-key-count]").forEach((el) => { const v = parseInt(SETTINGS[el.dataset.keyCount], 10); if (!isNaN(v)) el.dataset.count = v; });
+  if (SETTINGS["關於我們內容"]) document.getElementById("aboutBody").innerHTML = paras(SETTINGS["關於我們內容"]).map((p) => `<p>${esc(p)}</p>`).join("");
+
+  // 研究方向：圖示 / 名稱 / 說明 / 關鍵字
+  const tp = topics.filter((r) => r["名稱"]);
+  if (tp.length) {
+    const icon = (r) => esc(/^bi-[\w-]+$/.test(r["圖示"]) ? r["圖示"] : "bi-activity");
+    document.getElementById("researchGrid").innerHTML = tp.map((r, i) => `
+      <div class="rcard" data-anim="fade-up" data-delay="${(i % 3) * 100}"><div class="ic">${ICON(icon(r))}</div>
+      <h3>${esc(r["名稱"])}</h3><p>${esc(r["說明"])}</p><div class="kw">${esc(r["關鍵字"])}</div></div>`).join("");
+    document.getElementById("featuredGrid").innerHTML = tp.slice(0, 4).map((r, i) => `
+      <div class="feature" data-anim="fade-up" data-delay="${i * 100}">${ICON(icon(r))}<h3>${esc(r["名稱"])}</h3><p>${esc(r["關鍵字"])}</p></div>`).join("");
+    document.getElementById("statTopics").dataset.count = tp.length;
+  }
+
+  // 成果：內容
+  const w = wins.filter((r) => r["內容"]);
+  if (w.length) document.getElementById("achievements").innerHTML = w.map((r) => `<li>${ICON("bi-check2-circle")}${esc(r["內容"])}</li>`).join("");
+
+  // 教授：分類 / 項目 / 內容
+  const P = pi.filter((r) => r["分類"]);
+  if (P.length) {
+    const by = (c) => P.filter((r) => r["分類"] === c);
+    const info = Object.fromEntries(by("基本資料").map((r) => [r["項目"], r["內容"]]));
+    if (info["姓名"]) document.getElementById("piName").textContent = info["姓名"];
+    if (info["職稱"]) document.getElementById("piRole").textContent = info["職稱"];
+    if (info["照片"]) {
+      const img = document.getElementById("piPhoto");
+      if (img) { img.src = photoUrl(info["照片"]); img.referrerPolicy = "no-referrer"; }
+    }
+    const skills = by("研究專長");
+    if (skills.length) document.getElementById("pi-1").innerHTML = `<div class="chips">${skills.map((r) => `<span>${esc(r["內容"])}</span>`).join("")}</div>`;
+    [["學歷", "pi-2"], ["經歷", "pi-3"], ["榮譽與服務", "pi-4"]].forEach(([c, pane]) => {
+      const rows = by(c);
+      if (rows.length) document.getElementById(pane).innerHTML = `<ul class="tl">${lis(rows)}</ul>`;
+    });
+    const contact = ["研究室", "電話", "Email"].filter((k) => info[k]);
+    if (contact.length) document.getElementById("pi-5").innerHTML = `<dl class="kv">${contact.map((k) =>
+      `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(info[k])}">${esc(info[k])}</a>` : esc(info[k])}</dd>`).join("")}</dl>`;
+  }
+
+  // 課程：課程名稱 / 簡介 / 詳細內容 / 連結
+  const C = courses.filter((r) => r["課程名稱"]);
+  if (C.length) document.getElementById("courseList").innerHTML = C.map((r, i) => {
+    const more = paras(r["詳細內容"]);
+    return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}">
+      <h3>${esc(r["課程名稱"])}</h3>
+      <p>${esc(r["簡介"])}${safeUrl(r["連結"]) ? `　<a href="${esc(safeUrl(r["連結"]))}" target="_blank" rel="noopener">課程連結</a>` : ""}</p>
+      ${more.length ? `<div class="more"><ol>${more.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+      <button class="toggle" data-more>查看課程內容 ${ICON("bi-chevron-down")}</button>` : ""}
+    </div>`;
+  }).join("");
+
+  // 常見問題：問題 / 回答
+  const Q = faq.filter((r) => r["問題"]);
+  if (Q.length) document.getElementById("faqList").innerHTML = Q.map((r, i) => `
+    <div class="faq-item${i === 0 ? " open" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
+      <button>${esc(r["問題"])}${ICON("bi-chevron-down")}</button>
+      <div class="ans"><div>${paras(r["回答"]).map(esc).join("<br>")}</div></div></div>`).join("");
+}
+
+/* ---------- 成員 ---------- */
+async function renderMembers() {
+  const el = document.querySelector('[data-render="members"]');
+  const data = (await getData("members")) || {};
+  const groups = [
+    ...(data.current || []).map((g) => ({ ...g, kind: "current" })),
+    ...(data.alumni || []).map((g) => ({ ...g, kind: "alumni" })),
+  ];
+  const real = (m) => m.name && m.name !== "姓名待補";
+  const nCur = (data.current || []).flatMap((g) => g.members || []).filter(real).length;
+  const nAlu = (data.alumni || []).flatMap((g) => g.members || []).filter(real).length;
+
+  document.querySelectorAll("[data-count-members]").forEach((n) => countUp(n, n.dataset.countMembers === "current" ? nCur : nAlu));
+  const sum = document.querySelector('[data-render="member-summary"]');
+  if (sum) sum.textContent = `目前在學成員 ${nCur} 位，畢業校友 ${nAlu} 位`;
+
+  // 篩選按鈕：在學各年級 + 畢業校友
+  const filters = [
+    ...(data.current || []).map((g, i) => ({ key: `c${i}`, label: g.group })),
+    ...((data.alumni || []).length ? [{ key: "alumni", label: "畢業校友" }] : []),
+  ];
+  const bar = document.getElementById("memberFilter");
+  bar.innerHTML = [{ key: "cur", label: "在學成員" }, ...filters]
+    .map((f, i) => `<button class="${i === 0 ? "active" : ""}" data-f="${f.key}">${esc(f.label)}</button>`).join("");
+
+  let ci = 0;
+  el.innerHTML = groups.map((g) => {
+    const key = g.kind === "current" ? `c${ci++}` : "alumni";
+    return (g.members || []).map((m) => {
+      const pic = m.photo
+        ? `<img src="${esc(m.photo)}" referrerpolicy="no-referrer" alt="${esc(m.name)}" loading="lazy" onerror="batPhotoFallback(this)">`
+        : PERSON;
+      const detail = [
+        m.topic && `<div>${esc(m.topic)}</div>`,
+        m.degree && `<div>${esc(m.degree)}</div>`,
+        m.bachelor && `<div>大學：${esc(m.bachelor)}</div>`,
+        m.email && `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`,
+      ].filter(Boolean).join("");
+      const sub = g.kind === "alumni" ? `${esc(g.group)}・已畢業` : esc(g.group);
+      return `<div class="member" data-group="${key}" data-kind="${g.kind}">
+        <div class="pic">${pic}${detail ? `<div class="over">${detail}</div>` : ""}</div>
+        <div class="info"><h4>${esc(m.name)}</h4><span>${sub}</span></div>
+      </div>`;
+    }).join("");
+  }).join("");
+
+  const apply = (f) => {
+    el.querySelectorAll(".member").forEach((m) => {
+      const show = f === "cur" ? m.dataset.kind === "current" : m.dataset.group === f;
+      m.classList.toggle("hide", !show);
+      if (show) { m.style.animation = "none"; m.offsetHeight; m.style.animation = "paneIn .45s ease"; }
+    });
+  };
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    bar.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    apply(b.dataset.f);
+  });
+  apply("cur");
+}
+
+/* ---------- 消息 ---------- */
+async function renderNews() {
+  const el = document.querySelector('[data-render="news"]');
+  let items = (await getData("news")) || [];
+  items = [...items].sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date)));
+  if (!items.length) { el.innerHTML = `<p style="text-align:center;color:var(--sub)">目前沒有消息</p>`; return; }
+  el.innerHTML = items.map((n, i) => {
+    const p = dateParts(n.date);
+    return `<div class="news-item" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
+      <div class="news-date"><b>${p.m ? (p.d ? `${p.m}/${p.d}` : `${Number(p.m)} 月`) : p.y}</b><small>${p.m ? p.y : "&nbsp;"}</small></div>
+      <div>
+        ${n.tag ? `<span class="news-tag">${esc(n.tag)}</span>` : ""}
+        <h4>${safeUrl(n.link) ? `<a href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title)}</h4>
+        ${n.text ? `<p>${esc(n.text)}</p>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  watchAnim(el);
+}
+
+/* ---------- 論文 ---------- */
+async function renderPublications() {
+  const el = document.querySelector('[data-render="publications"]');
+  const pubs = (await getData("publications")) || [];
+  if (!Array.isArray(pubs) || !pubs.length) {
+    // 沒有論文時，把「論文發表」分頁藏起來
+    const tabs = document.getElementById("researchTabs");
+    if (tabs) tabs.style.display = "none";
+    return;
+  }
+  el.innerHTML = [...pubs].sort((a, b) => (b.year || 0) - (a.year || 0)).map((p) => `
+    <div class="pub">
+      <div class="t"><span class="yr">${esc(p.year)}</span>${safeUrl(p.link) ? `<a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</div>
+      <div class="a">${esc(p.authors)}</div>
+      <div class="v"><i>${esc(p.venue)}</i>${p.type ? `（${esc(p.type)}）` : ""}</div>
+    </div>`).join("");
+}
+
+/* ---------- 聯絡資訊 ---------- */
+async function renderContact() {
+  const y = FALLBACK.site;
+  const s = {
+    address: SETTINGS["地址"] || y.address, phone: SETTINGS["電話"] || y.phone, email: SETTINGS["Email"] || y.email,
+    google_scholar: SETTINGS["Google Scholar"] || y.google_scholar, orcid: SETTINGS["ORCID"] || y.orcid,
+  };
+  const boxes = document.querySelector('[data-render="contact"]');
+  boxes.innerHTML = [
+    ["bi-geo-alt", "地址", esc(s.address)],
+    ["bi-telephone", "電話", esc(s.phone)],
+    ["bi-envelope", "Email", `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`],
+  ].map(([ic, t, v], i) => `<div class="cbox" data-anim="fade-up" data-delay="${i * 100}">${ICON(ic)}<h4>${t}</h4><p>${v}</p></div>`).join("");
+  watchAnim(boxes);
+  const f = document.querySelector('[data-render="footer-contact"]');
+  const extra = [
+    safeUrl(s.google_scholar) && `<li><a href="${esc(safeUrl(s.google_scholar))}" target="_blank" rel="noopener">Google Scholar</a></li>`,
+    safeUrl(s.orcid) && `<li><a href="${esc(safeUrl(s.orcid))}" target="_blank" rel="noopener">ORCID</a></li>`,
+  ].filter(Boolean).join("");
+  f.innerHTML = `<li>${esc(s.address)}</li><li>${esc(s.phone)}</li><li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>${extra}`;
+}
+
+/* ---------- 啟動 ---------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  setupChrome();
+  setupInteractions();
+  // 先套用試算表的文字（最多等 4 秒），再啟動動畫和數字
+  await Promise.race([applySheetContent().catch((e) => console.error(e)), new Promise((r) => setTimeout(r, 4000))]);
+  document.querySelectorAll("img.needs-fallback").forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) batPhotoFallback(img);
+    else img.addEventListener("error", () => batPhotoFallback(img));
+  });
+  watchAnim();
+  document.querySelectorAll("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count)));
+  renderMembers();
+  renderNews();
+  renderPublications();
+  renderContact();
+});
+
+</script>
+</body>
+</html>
