@@ -15,7 +15,7 @@
      - 取其他名字也可以，例如 `website`，網址會變成 `https://帳號名.github.io/website/`
    - 選 **Public**，按 **Create repository**
 3. 在新的 repository 頁面點 **uploading an existing file**
-4. 點 **choose your files**，選 `index.html` 和 `README.md` 兩個檔案 → 開啟
+4. 點 **choose your files**，選 `index.html`、`README.md`、`og-image.png` 三個檔案 → 開啟
    → 按下方 **Commit changes**
 5. 到 **Settings → Pages**
    - Source 選 **Deploy from a branch**
@@ -79,6 +79,7 @@
 ```
 index.html   整個網站（最上面是試算表 ID 設定，接著是樣式、版面、程式）
 README.md    這份說明
+og-image.png 分享到 LINE、Facebook 時顯示的預覽圖（1200×630）
 ```
 
 需要放教授照片的話，可以在試算表「教授」分頁填雲端硬碟連結，不用上傳到 GitHub。
@@ -92,3 +93,15 @@ python -m http.server 8000
 ```
 
 然後用瀏覽器打開 http://localhost:8000
+
+## 六、分享預覽與 Google 搜尋
+
+- 網址貼到 LINE、Facebook、Messenger 會顯示 `og-image.png` 和實驗室介紹。想換預覽圖，上傳同名的新圖片覆蓋即可（建議 1200×630）。
+- **網址改變時**（例如 repository 改名），打開 `index.html` 搜尋 `batlab819-nycu.github.io/batlab-nycu.github.io`，全部換成新網址。
+- 想讓 Google 更快收錄：到 https://search.google.com/search-console 新增網站，用「網址前置字元」方式驗證後，點「網址審查」→ 輸入首頁網址 →「要求建立索引」。
+
+---
+
+### 素材授權
+
+首頁動畫的人頭形狀取自 3D 掃描模型「Lee Perry-Smith head」，作者 Infinite-Realities，以 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授權（模型來源：three.js 範例）。使用時需保留這段標示。
