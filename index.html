@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "10-Rq131xUNMY0Q2MJfimGhZHcXOF23zL";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學</title>
@@ -277,7 +277,7 @@ section.sec.soft { background: var(--bg-soft); }
 .faq-item.open .ans > div { padding-bottom: 20px; }
 
 /* ---------- 聯絡 ---------- */
-.contact-boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+.contact-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 30px; }
 @media (max-width: 800px) { .contact-boxes { grid-template-columns: 1fr; } }
 .cbox { text-align: center; padding: 30px 20px; border-radius: 10px; background: var(--bg-soft); }
 .cbox i { width: 54px; height: 54px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 22px; color: var(--primary); border: 2px dashed #9fd6de; }
@@ -964,10 +964,12 @@ const paras = (t) => String(t || "").split(/\n\s*\n|\n/).map((x) => x.trim()).fi
 const lis = (rows) => rows.map((r) => `<li><span class="y">${esc(r["項目"])}</span><span>${esc(r["內容"])}</span></li>`).join("");
 let SETTINGS = {};
 
+// 讀不到分頁時回傳 null（保留網頁內建內容）；讀到但沒資料時回傳 []（網頁上跟著清空）
 async function tryTab(id, tab, col) {
   try { return await loadSheet(id, tab, col); }
-  catch (e) { console.warn(`試算表分頁「${tab}」沒有讀到，使用網頁原本的內容。`, e.message); return []; }
+  catch (e) { console.warn(`試算表分頁「${tab}」沒有讀到，使用網頁原本的內容。`, e.message); return null; }
 }
+const setHidden = (el, h) => { if (el) el.hidden = h; };
 
 async function applySheetContent() {
   const id = await sheetId();
@@ -977,90 +979,128 @@ async function applySheetContent() {
     tryTab(id, "教授", "分類"), tryTab(id, "課程", "課程名稱"), tryTab(id, "常見問題", "問題"),
   ]);
 
-  // 基本資料：欄位 / 內容
-  base.forEach((r) => { if (r["欄位"] && r["內容"]) SETTINGS[r["欄位"]] = r["內容"]; });
-  document.querySelectorAll("[data-key]").forEach((el) => {
-    const v = SETTINGS[el.dataset.key];
-    if (!v) return;
-    if (el.dataset.key === "首頁標題" && v.includes("BATLAB")) el.innerHTML = esc(v).replace("BATLAB", "<span>BATLAB</span>");
-    else el.textContent = v;
-  });
-  if (SETTINGS["實驗室介紹"]) document.getElementById("aboutBody").innerHTML = paras(SETTINGS["實驗室介紹"]).map((p) => `<p>${esc(p)}</p>`).join("");
-  const logo = photoUrl(SETTINGS["實驗室Logo"]);
-  if (logo) {
-    // 試算表有填 Logo 連結就換成試算表的；載入失敗時保留內建的 Logo
-    const img = document.getElementById("labLogo");
-    const probe = new Image();
-    probe.referrerPolicy = "no-referrer";
-    probe.onload = () => { img.referrerPolicy = "no-referrer"; img.src = logo; };
-    probe.src = logo;
+  // 基本資料：欄位 / 內容。有這一列但內容清空 → 網頁上那一項隱藏；整列刪掉 → 用網頁內建的文字
+  if (base) {
+    base.forEach((r) => { if (r["欄位"]) SETTINGS[r["欄位"]] = r["內容"] || ""; });
+    document.querySelectorAll("[data-key]").forEach((el) => {
+      const k = el.dataset.key;
+      if (!(k in SETTINGS)) return;
+      const v = SETTINGS[k];
+      setHidden(el, !v);
+      if (!v) return;
+      if (k === "首頁標題" && v.includes("BATLAB")) el.innerHTML = esc(v).replace("BATLAB", "<span>BATLAB</span>");
+      else el.textContent = v;
+    });
+    if ("實驗室介紹" in SETTINGS) {
+      const body = document.getElementById("aboutBody");
+      body.innerHTML = paras(SETTINGS["實驗室介紹"]).map((p) => `<p>${esc(p)}</p>`).join("");
+    }
+    const logo = photoUrl(SETTINGS["實驗室Logo"]);
+    if (logo) {
+      // 試算表有填 Logo 連結就換成試算表的；載入失敗時保留內建的 Logo
+      const img = document.getElementById("labLogo");
+      const probe = new Image();
+      probe.referrerPolicy = "no-referrer";
+      probe.onload = () => { img.referrerPolicy = "no-referrer"; img.src = logo; };
+      probe.src = logo;
+    }
   }
 
-  // 前身：名稱 / 英文名稱 / 單位與期間（一行一個）/ Logo
-  const H = history.filter((r) => r["名稱"]);
-  // 內建的前身 Logo（試算表 Logo 欄留空時使用）
-  const builtIn = {};
-  document.querySelectorAll("#historyList .hist").forEach((el) => {
-    const img = el.querySelector(".hist-logo");
-    if (img) builtIn[el.querySelector("h4").textContent.trim()] = img.getAttribute("src");
-  });
-  if (H.length) document.getElementById("historyList").innerHTML = H.map((r, i) => {
-    const lg = photoUrl(r["Logo"]) || builtIn[r["名稱"].trim()] || "";
-    return `<div class="hist" data-anim="fade-up" data-delay="${Math.min(i, 4) * 100}">
-      <div class="hist-text"><h4>${esc(r["名稱"])}</h4>${r["英文名稱"] ? `<div class="hist-en">${esc(r["英文名稱"])}</div>` : ""}
-      <ul class="hist-units">${paras(r["單位與期間"]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      ${lg ? `<img class="hist-logo" src="${esc(lg)}" alt="${esc(r["名稱"])}" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ""}
-    </div>`;
-  }).join("");
+  // 前身：名稱 / 英文名稱 / 單位與期間（一行一個）/ Logo；分頁清空 → 整個「實驗室前身」隱藏
+  if (history) {
+    const H = history.filter((r) => r["名稱"]);
+    const builtIn = {};   // 內建的前身 Logo（試算表 Logo 欄留空時使用）
+    document.querySelectorAll("#historyList .hist").forEach((el) => {
+      const img = el.querySelector(".hist-logo");
+      if (img) builtIn[el.querySelector("h4").textContent.trim()] = img.getAttribute("src");
+    });
+    setHidden(document.querySelector(".history-title"), !H.length);
+    setHidden(document.getElementById("historyList"), !H.length);
+    document.getElementById("historyList").innerHTML = H.map((r, i) => {
+      const lg = photoUrl(r["Logo"]) || builtIn[r["名稱"].trim()] || "";
+      return `<div class="hist" data-anim="fade-up" data-delay="${Math.min(i, 4) * 100}">
+        <div class="hist-text"><h4>${esc(r["名稱"])}</h4>${r["英文名稱"] ? `<div class="hist-en">${esc(r["英文名稱"])}</div>` : ""}
+        <ul class="hist-units">${paras(r["單位與期間"]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        ${lg ? `<img class="hist-logo" src="${esc(lg)}" alt="${esc(r["名稱"])}" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ""}
+      </div>`;
+    }).join("");
+  }
 
-  // 合照：照片 / 說明 / 日期
-  setupGallery(photos.filter((r) => photoUrl(r["照片"])));
+  // 合照：照片 / 說明 / 日期（沒有照片時顯示「即將更新」）
+  if (photos) setupGallery(photos.filter((r) => photoUrl(r["照片"])));
 
-
-
-  // 教授：分類 / 項目 / 內容
-  const P = pi.filter((r) => r["分類"]);
-  if (P.length) {
+  // 教授：分類 / 項目 / 內容；某個分類清空 → 那個分頁籤隱藏
+  if (pi) {
+    const P = pi.filter((r) => r["分類"]);
     const by = (c) => P.filter((r) => r["分類"] === c);
-    const info = Object.fromEntries(by("基本資料").map((r) => [r["項目"], r["內容"]]));
-    if (info["姓名"]) document.getElementById("piName").textContent = info["姓名"];
-    if (info["職稱"]) document.getElementById("piRole").textContent = info["職稱"];
+    const info = Object.fromEntries(by("基本資料").map((r) => [r["項目"], r["內容"] || ""]));
+    const nm = document.getElementById("piName"), rl = document.getElementById("piRole");
+    if ("姓名" in info) { nm.textContent = info["姓名"]; setHidden(nm, !info["姓名"]); }
+    if ("職稱" in info) { rl.textContent = info["職稱"]; setHidden(rl, !info["職稱"]); }
     if (info["照片"]) {
       const img = document.getElementById("piPhoto");
       if (img) { img.src = photoUrl(info["照片"]); img.referrerPolicy = "no-referrer"; }
     }
-    const skills = by("研究專長");
-    if (skills.length) document.getElementById("pi-1").innerHTML = `<div class="chips">${skills.map((r) => `<span>${esc(r["內容"])}</span>`).join("")}</div>`;
+    const fill = (pane, html) => {
+      document.getElementById(pane).innerHTML = html;
+      setHidden(document.querySelector(`[data-pane="${pane}"]`), !html);
+    };
+    const skills = by("研究專長").filter((r) => r["內容"]);
+    fill("pi-1", skills.length ? `<div class="chips">${skills.map((r) => `<span>${esc(r["內容"])}</span>`).join("")}</div>` : "");
     [["學歷", "pi-2"], ["經歷", "pi-3"], ["榮譽與服務", "pi-4"]].forEach(([c, pane]) => {
-      const rows = by(c);
-      if (rows.length) document.getElementById(pane).innerHTML = `<ul class="tl">${lis(rows)}</ul>`;
+      const rows = by(c).filter((r) => r["內容"]);
+      fill(pane, rows.length ? `<ul class="tl">${lis(rows)}</ul>` : "");
     });
     const contact = ["研究室", "電話", "Email"].filter((k) => info[k]);
-    if (contact.length) document.getElementById("pi-5").innerHTML = `<dl class="kv">${contact.map((k) =>
-      `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(info[k])}">${esc(info[k])}</a>` : esc(info[k])}</dd>`).join("")}</dl>`;
+    fill("pi-5", contact.length ? `<dl class="kv">${contact.map((k) =>
+      `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(info[k])}">${esc(info[k])}</a>` : esc(info[k])}</dd>`).join("")}</dl>` : "");
+    // 目前選中的分頁籤被隱藏了，就改選第一個還在的
+    const bar = document.querySelector('[data-tabs="pi"]');
+    const act = bar.querySelector("button.active");
+    if (!act || act.hidden) {
+      const first = [...bar.querySelectorAll("button")].find((b) => !b.hidden);
+      bar.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b === first);
+        document.getElementById(b.dataset.pane).classList.toggle("active", b === first);
+      });
+    }
+    setHidden(bar, ![...bar.querySelectorAll("button")].some((b) => !b.hidden));
   }
 
-  // 課程：課程名稱 / 簡介 / 詳細內容 / 連結
-  const C = courses.filter((r) => r["課程名稱"]);
-  if (C.length) document.getElementById("courseList").innerHTML = C.map((r, i) => {
-    const more = paras(r["詳細內容"]);
-    return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}">
-      <h3>${esc(r["課程名稱"])}</h3>
-      <p>${esc(r["簡介"])}${safeUrl(r["連結"]) ? `　<a href="${esc(safeUrl(r["連結"]))}" target="_blank" rel="noopener">課程連結</a>` : ""}</p>
-      ${more.length ? `<div class="more"><ol>${more.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
-      <button class="toggle" data-more>查看課程內容 ${ICON("bi-chevron-down")}</button>` : ""}
-    </div>`;
-  }).join("");
+  // 課程：課程名稱 / 簡介 / 詳細內容 / 連結；分頁清空 → 整個「課程」區塊隱藏
+  if (courses) {
+    const C = courses.filter((r) => r["課程名稱"]);
+    document.getElementById("courseList").innerHTML = C.map((r, i) => {
+      const more = paras(r["詳細內容"]);
+      return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}">
+        <h3>${esc(r["課程名稱"])}</h3>
+        ${r["簡介"] || safeUrl(r["連結"]) ? `<p>${esc(r["簡介"])}${safeUrl(r["連結"]) ? `　<a href="${esc(safeUrl(r["連結"]))}" target="_blank" rel="noopener">課程連結</a>` : ""}</p>` : ""}
+        ${more.length ? `<div class="more"><ol>${more.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+        <button class="toggle" data-more>查看課程內容 ${ICON("bi-chevron-down")}</button>` : ""}
+      </div>`;
+    }).join("");
+    if (!C.length) hideSection("courses");
+  }
 
-  // 常見問題：問題 / 回答
-  const Q = faq.filter((r) => r["問題"]);
-  if (Q.length) document.getElementById("faqList").innerHTML = Q.map((r, i) => `
-    <div class="faq-item${i === 0 ? " open" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
-      <button>${esc(r["問題"])}${ICON("bi-chevron-down")}</button>
-      <div class="ans"><div>${paras(r["回答"]).map(esc).join("<br>")}</div></div></div>`).join("");
+  // 常見問題：問題 / 回答；分頁清空 → 整個「常見問題」區塊隱藏
+  if (faq) {
+    const Q = faq.filter((r) => r["問題"]);
+    document.getElementById("faqList").innerHTML = Q.map((r, i) => `
+      <div class="faq-item${i === 0 ? " open" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
+        <button>${esc(r["問題"])}${ICON("bi-chevron-down")}</button>
+        <div class="ans"><div>${paras(r["回答"]).map(esc).join("<br>")}</div></div></div>`).join("");
+    if (!Q.length) hideSection("faq");
+  }
 }
 
 /* ---------- 區塊顯示、底色交錯 ---------- */
+function hideSection(id) {
+  const sec = document.getElementById(id);
+  if (sec) sec.hidden = true;
+  const link = document.querySelector(`#navmenu a[href="#${id}"]`);
+  if (link) link.hidden = true;
+  stripe();
+}
 function showSection(id) {
   const sec = document.getElementById(id);
   if (sec) sec.hidden = false;
@@ -1209,23 +1249,25 @@ async function renderPublications() {
 /* ---------- 聯絡資訊 ---------- */
 async function renderContact() {
   const y = FALLBACK.site;
+  const pick = (k, d) => (k in SETTINGS ? SETTINGS[k] : d);   // 試算表有這一列就以試算表為準（空白 = 不顯示）
   const s = {
-    address: SETTINGS["地址"] || y.address, phone: SETTINGS["電話"] || y.phone, email: SETTINGS["Email"] || y.email,
-    google_scholar: SETTINGS["Google Scholar"] || y.google_scholar, orcid: SETTINGS["ORCID"] || y.orcid,
+    address: pick("地址", y.address), phone: pick("電話", y.phone), email: pick("Email", y.email),
+    google_scholar: pick("Google Scholar", y.google_scholar), orcid: pick("ORCID", y.orcid),
   };
   const boxes = document.querySelector('[data-render="contact"]');
   boxes.innerHTML = [
-    ["bi-geo-alt", "地址", esc(s.address)],
-    ["bi-telephone", "電話", esc(s.phone)],
-    ["bi-envelope", "Email", `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`],
-  ].map(([ic, t, v], i) => `<div class="cbox" data-anim="fade-up" data-delay="${i * 100}">${ICON(ic)}<h4>${t}</h4><p>${v}</p></div>`).join("");
+    s.address && ["bi-geo-alt", "地址", esc(s.address)],
+    s.phone && ["bi-telephone", "電話", esc(s.phone)],
+    s.email && ["bi-envelope", "Email", `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`],
+  ].filter(Boolean).map(([ic, t, v], i) => `<div class="cbox" data-anim="fade-up" data-delay="${i * 100}">${ICON(ic)}<h4>${t}</h4><p>${v}</p></div>`).join("");
   watchAnim(boxes);
   const f = document.querySelector('[data-render="footer-contact"]');
   const extra = [
     safeUrl(s.google_scholar) && `<li><a href="${esc(safeUrl(s.google_scholar))}" target="_blank" rel="noopener">Google Scholar</a></li>`,
     safeUrl(s.orcid) && `<li><a href="${esc(safeUrl(s.orcid))}" target="_blank" rel="noopener">ORCID</a></li>`,
   ].filter(Boolean).join("");
-  f.innerHTML = `<li>${esc(s.address)}</li><li>${esc(s.phone)}</li><li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>${extra}`;
+  f.innerHTML = [s.address && `<li>${esc(s.address)}</li>`, s.phone && `<li>${esc(s.phone)}</li>`,
+    s.email && `<li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>`].filter(Boolean).join("") + extra;
 }
 
 /* ---------- 啟動 ---------- */
