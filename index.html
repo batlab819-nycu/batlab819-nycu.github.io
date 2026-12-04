@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -813,6 +813,25 @@ section.sec:has(.news) .sec-head,section.sec:has(.faq) .sec-head{max-width:860px
 section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:auto}
 .member .pic img,.member:hover .pic img{filter:none!important}
 .pub-y small{display:none!important}
+
+/* v8 成員重新設計：直式肖像、名字壓在照片底部、沒有白色卡片 */
+.members{gap:20px}
+.member{border:0!important;background:#14263b;border-radius:10px;box-shadow:none!important;overflow:visible;transform:none!important}
+.member .pic{aspect-ratio:4/5;border-radius:10px;overflow:hidden}
+.member .pic img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.member:hover .pic img{transform:scale(1.04)}
+.member .pic::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(0deg,rgba(10,16,24,.82) 0%,rgba(10,16,24,.45) 22%,rgba(10,16,24,0) 42%);transition:opacity .4s}
+.member .info,.member:hover .info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 18px 16px;background:none!important;border:0!important;pointer-events:none}
+.member .info h4,.member:hover .info h4{color:#fff!important;font-size:17px;font-weight:600;letter-spacing:.02em;margin:0}
+.member .info .grade,.member:hover .info .grade{display:block;margin-top:3px;font-size:12.5px;font-weight:400;letter-spacing:.06em;color:rgba(255,255,255,.72)!important}
+.member .info .grade::before{display:none}
+.member .over{background:linear-gradient(0deg,rgba(10,16,24,.92) 0%,rgba(10,16,24,.7) 55%,rgba(10,16,24,.35) 100%)!important;padding:18px 18px 76px;z-index:1}
+.member::after{inset:-3px;border-radius:13px}
+.member:hover,.member.alumni:hover,.member.phd:hover{box-shadow:0 18px 40px rgba(17,103,168,.2)!important}
+.member.alumni:hover,.member.phd:hover{box-shadow:0 18px 40px rgba(176,131,42,.24)!important}
+@media (max-width:600px){.members{gap:12px}.member .info{padding:0 12px 12px}.member .info h4{font-size:15px}.member .info .grade{font-size:11.5px}.member .over{padding:12px 12px 60px;font-size:12px}}
+@media (max-width:600px){.member:hover .info{padding:0 12px 12px}.member:hover .info h4{font-size:15px}}
 
 </style>
 </head>
