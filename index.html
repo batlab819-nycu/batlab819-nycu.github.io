@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1009,6 +1009,187 @@ section.sec:has(.news) .sec-head{max-width:1000px}
 .courses{align-items:start!important}
 .course .toggle:focus:not(:focus-visible){outline:none}
 
+/* v13 課程：卡片上的小字、課程介紹側欄 */
+.course-meta{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:-2px 0 14px;font-size:13.5px;color:var(--sub);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.course-meta span{display:flex;align-items:center;gap:8px}
+.course-meta .cdot{width:8px;height:8px;border-radius:2px;background:var(--cc,var(--primary));flex:none}
+#courses.has-tt #courseList{display:none}
+/* 側欄 */
+.cdrawer{position:fixed;inset:0;z-index:200;pointer-events:none}
+.cd-backdrop{position:absolute;inset:0;background:rgba(15,33,53,.28);backdrop-filter:blur(2px);opacity:0;transition:opacity .35s ease}
+.cd-panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,92vw);background:#fff;box-shadow:-24px 0 60px rgba(15,33,53,.18);
+  transform:translateX(104%);transition:transform .5s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain}
+.cd-panel::before{content:"";position:sticky;top:0;display:block;height:4px;background:linear-gradient(90deg,var(--cc),color-mix(in srgb,var(--cc) 30%,#fff));z-index:1}
+.cdrawer.open{pointer-events:auto}
+.cdrawer.open .cd-backdrop{opacity:1}
+.cdrawer.open .cd-panel{transform:none}
+html.cd-lock{overflow:hidden}
+.cd-close{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;border:0;background:#f3f5f8;color:var(--dark);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .3s;z-index:2}
+.cd-close:hover{background:#e7ebf0;transform:rotate(90deg)}
+.cd-close .bi,.cd-close svg{width:20px;height:20px}
+.cd-body{padding:44px 40px 48px}
+.cd-body > *{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease}
+.cdrawer.open .cd-body > *{opacity:1;transform:none}
+.cdrawer.open .cd-body > :nth-child(2){transition-delay:.12s}.cdrawer.open .cd-body > :nth-child(3){transition-delay:.18s}
+.cdrawer.open .cd-body > :nth-child(4){transition-delay:.24s}.cdrawer.open .cd-body > :nth-child(5){transition-delay:.3s}
+.cd-unit{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;color:var(--cc);font-weight:500}
+.cd-unit .cdot{width:8px;height:8px;border-radius:2px;background:var(--cc)}
+.cd-top h3{margin:10px 0 6px;font-size:28px;font-weight:700;color:var(--dark);line-height:1.3}
+.cd-when{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.cd-intro{margin:24px 0 0;padding-top:24px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.9;color:var(--ink)}
+.cd-h{margin:32px 0 10px;font-size:13px;font-weight:500;letter-spacing:.12em;color:var(--sub)}
+.cd-list{list-style:none;margin:0;padding:0;counter-reset:cd}
+.cd-list li{counter-increment:cd;display:grid;grid-template-columns:28px 1fr;column-gap:8px;padding:14px 0;border-bottom:1px solid #edf0f4;font-size:15px;line-height:1.7;color:var(--ink)}
+.cd-list li::before{content:counter(cd);grid-row:span 2;font-size:13px;font-weight:600;color:var(--cc);font-variant-numeric:tabular-nums;padding-top:2px}
+.cd-list li b{display:block;font-weight:600;color:var(--dark)}
+.cd-list li span{color:var(--sub)}
+.cd-list li b + span{font-size:14.5px}
+.cd-link{display:inline-flex;align-items:center;gap:6px;margin-top:28px;font-weight:500;color:var(--cc)}
+.cd-link .bi,.cd-link svg{width:14px;height:14px}
+.cd-link:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){
+  .cd-panel{top:auto;left:0;width:100%;height:86vh;border-radius:18px 18px 0 0;transform:translateY(104%)}
+  .cd-panel::before{border-radius:18px 18px 0 0}
+  .cd-body{padding:36px 22px 40px}
+  .cd-top h3{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){.cd-panel,.cd-backdrop,.cd-body > *{transition:none}}
+.cd-close i.bi{display:block;font-size:20px;width:20px;height:20px;line-height:1}.cd-close i.bi svg{display:block;width:100%;height:100%}
+
+/* v14 課表改成「一週時間軸」：一天一列，橫軸是時間，課程是一條實心色塊；捲到時色塊由左往右長出 */
+.tt-wrap{margin-top:0}
+.tt-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:26px}
+.tt-title{margin:0;font-size:20px;font-weight:700;color:var(--dark)}
+.tt-hint{font-size:13.5px;color:var(--sub);letter-spacing:.02em}
+.wk{--dayw:84px;position:relative}
+.wk-axis{display:grid;grid-template-columns:var(--dayw) 1fr;height:28px}
+.wk-ticks{position:relative}
+.wk-ticks span{position:absolute;bottom:8px;transform:translateX(-50%);font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.wk-ticks span:first-child{transform:none}.wk-ticks span:last-child{transform:translateX(-100%)}
+.wk-row{display:grid;grid-template-columns:var(--dayw) 1fr;align-items:stretch;border-top:1px solid var(--line)}
+.wk-row:last-child{border-bottom:1px solid var(--line)}
+.wk-day{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 0 0 2px;transition:color .3s}
+.wk-day b{font-size:17px;font-weight:600;color:var(--dark)}
+.wk-day small{font-size:11.5px;letter-spacing:.1em;color:var(--sub);text-transform:uppercase}
+.wk-row.today .wk-day b,.wk-row.today .wk-day small{color:var(--primary)}
+.wk-track{position:relative;height:84px;
+  background:
+    linear-gradient(90deg,transparent var(--noonL),rgba(20,38,59,.025) var(--noonL),rgba(20,38,59,.025) calc(var(--noonL) + var(--noonW)),transparent 0),
+    repeating-linear-gradient(90deg,#eef1f5 0 1px,transparent 1px calc(100% / var(--hours)))}
+.wk-row.today .wk-track{background-color:rgba(17,103,168,.035)}
+.wk-bar{position:absolute;left:var(--l);width:var(--w);top:calc(12px + (60px / var(--lanes)) * var(--lane));height:calc(60px / var(--lanes) - (var(--lanes) - 1) * 3px);
+  display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 14px;border:0;border-radius:10px;text-align:left;font:inherit;cursor:pointer;overflow:hidden;
+  background:linear-gradient(120deg,var(--cc),color-mix(in srgb,var(--cc) 78%,#fff));color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 6px 16px color-mix(in srgb,var(--cc) 22%,transparent);
+  transform-origin:left center;transform:scaleX(0);opacity:0;
+  transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .4s ease,box-shadow .3s ease,filter .3s ease,translate .3s ease}
+.wk-bar b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.wk-bar small{font-size:12px;opacity:.82;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-bar b,.wk-bar small{opacity:0;transition:opacity .4s ease}
+.tt-wrap.in .wk-bar{transform:none;opacity:1;transition-delay:calc(var(--k) * 90ms)}
+.tt-wrap.in .wk-bar b,.tt-wrap.in .wk-bar small{opacity:1;transition-delay:calc(var(--k) * 90ms + .45s)}
+.wk-bar:hover,.wk-bar.hl{translate:0 -2px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 12px 26px color-mix(in srgb,var(--cc) 38%,transparent)}
+.tt-wrap.focus .tt-c:not(.hl){filter:saturate(.35) opacity(.45)}
+.wk-bar.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cc),0 12px 26px color-mix(in srgb,var(--cc) 38%,transparent)}
+.wk-bar:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cc)}
+.wk-now{position:absolute;top:6px;bottom:6px;width:2px;margin-left:-1px;background:#d65a6e;border-radius:2px;z-index:2;pointer-events:none}
+.wk-now::before{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:#d65a6e;animation:ttNow 2s ease-out infinite}
+@keyframes ttNow{0%{box-shadow:0 0 0 0 rgba(214,90,110,.5)}100%{box-shadow:0 0 0 10px rgba(214,90,110,0)}}
+.tt-rest{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;font-size:13.5px;color:var(--sub)}
+.wk-chip{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:500;color:#fff;background:var(--cc);cursor:pointer}
+/* 手機：橫軸太窄，改成每天一列、課程直接列出來 */
+@media (max-width:640px){
+  .tt-head{flex-direction:column;gap:4px;margin-bottom:16px}
+  .wk{--dayw:54px}
+  .wk-axis{display:none}
+  .wk-track{height:auto;min-height:56px;padding:10px 0;background:none!important;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  .wk-row.today .wk-track{background:none}
+  .wk-bar{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:54px;padding:10px 14px}
+  .wk-none{display:block;height:1px}
+  .wk-now{display:none}
+}
+@media (prefers-reduced-motion:reduce){.wk-bar,.wk-bar b,.wk-bar small{transform:none;opacity:1;transition:none}.wk-now::before{animation:none}}
+.wk-ticks span:last-child{transform:translateX(-50%)}
+.wk-bar{padding:0 12px}
+@media (min-width:641px){.wk-bar small{font-size:11.5px}}
+
+/* v15 課表：拿掉漸層色塊、陰影和格線，改成印刷品式的排版 —— 每門課只用一條細色線＋文字，靠字體和留白撐場 */
+.wk-axis{height:34px}
+.wk-ticks span{bottom:12px;font-size:11.5px;letter-spacing:.04em;color:#9aa5b1}
+.wk-ticks span::after{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:1px;height:5px;background:#cfd6de}
+.wk-ticks span:first-child::after{left:0}
+.wk-row{border-top:1px solid var(--line)}
+.wk-day{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.wk-day b{font-size:15px;font-weight:500;color:var(--ink);letter-spacing:.04em}
+.wk-day small{display:none}
+.wk-row.today .wk-day b{color:var(--primary);font-weight:600}
+.wk-row.today .wk-day::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.wk-track,.wk-row.today .wk-track{height:92px;background:none!important}
+.wk-bar{top:calc(14px + (64px / var(--lanes)) * var(--lane));height:calc(64px / var(--lanes) - (var(--lanes) - 1) * 4px);
+  padding:10px 12px 8px;border-radius:2px;justify-content:flex-start;gap:3px;
+  background:color-mix(in srgb,var(--cc) 6%,transparent);color:var(--dark);box-shadow:none!important;
+  transform:none;opacity:1;filter:none;translate:none;transition:background .3s ease,opacity .3s ease}
+.wk-bar::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--cc);transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.wk-bar b{font-size:14.5px;font-weight:600;color:var(--dark);white-space:normal;line-height:1.35;transition:color .3s ease,opacity .5s ease}
+.wk-bar small{font-size:12px;color:var(--sub);opacity:1}
+.tt-wrap.in .wk-bar{transform:none;opacity:1}
+.tt-wrap.in .wk-bar::before{transform:scaleX(1);transition-delay:calc(var(--k) * 110ms)}
+.wk-bar b,.wk-bar small{opacity:0}
+.tt-wrap.in .wk-bar b,.tt-wrap.in .wk-bar small{opacity:1;transition-delay:calc(var(--k) * 110ms + .35s)}
+.wk-bar:hover,.wk-bar.hl{background:color-mix(in srgb,var(--cc) 11%,transparent);translate:none}
+.wk-bar:hover b,.wk-bar.hl b{color:var(--cc)}
+.tt-wrap.focus .tt-c:not(.hl){filter:none;opacity:.4}
+.wk-bar.sel{background:color-mix(in srgb,var(--cc) 14%,transparent);box-shadow:none!important}
+.wk-bar.sel::before{height:3px}
+.wk-bar.sel b{color:var(--cc)}
+.wk-bar:focus-visible{box-shadow:0 0 0 2px var(--cc)!important}
+.wk-now{top:0;bottom:0;width:1px;margin-left:0}
+.wk-now::before{top:-3px;left:-3px;width:7px;height:7px}
+.wk-chip{border-radius:2px;background:color-mix(in srgb,var(--cc) 8%,transparent);color:var(--dark);border-top:2px solid var(--cc)}
+.tt-head{margin-bottom:22px}
+.tt-title{font-size:18px;font-weight:600;letter-spacing:.02em}
+.tt-hint{font-size:13px;color:#9aa5b1}
+@media (max-width:640px){
+  .wk-day{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+  .wk-track{height:auto!important;padding:12px 0}
+  .wk-bar{min-height:58px;padding:10px 12px}
+}
+.wk{--dayw:92px}@media (max-width:640px){.wk{--dayw:60px}.wk-day b{font-size:14px}}
+.cd-unit{display:block;font-size:13px;font-weight:400;letter-spacing:.08em;color:var(--sub)}
+.cd-panel::before{height:3px;background:var(--cc)}
+
+/* v16 課表改成直式：上方星期、左邊時間（一般課表的方向）；同樣只用細色線＋淡底 */
+.wv{--tw:64px;--rowh:58px}
+.wv-head{display:grid;grid-template-columns:var(--tw) repeat(var(--days),1fr);border-bottom:1px solid var(--line)}
+.wv-day{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;font-size:15px;font-weight:500;color:var(--ink);letter-spacing:.04em}
+.wv-day.today{color:var(--primary);font-weight:600}
+.wv-day.today::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.wv-body{position:relative;display:grid;grid-template-columns:var(--tw) repeat(var(--days),1fr);height:calc(var(--hours) * var(--rowh));margin-top:14px;
+  background:repeating-linear-gradient(180deg,#eef1f5 0 1px,transparent 1px calc(100% / var(--hours)));background-position:var(--tw) 0;background-size:calc(100% - var(--tw)) 100%;background-repeat:no-repeat}
+.wv-times{position:relative}
+.wv-times span{position:absolute;left:0;transform:translateY(-50%);font-size:11.5px;letter-spacing:.04em;color:#9aa5b1;font-variant-numeric:tabular-nums;background:var(--bg-soft,#f5f7fa);padding-right:6px}
+.wv-times span:first-child{transform:none}
+.wv-col{position:relative;border-left:1px solid #eef1f5}
+.wv-col.today{background:rgba(17,103,168,.025)}
+.wv-bar{left:calc(6px + (100% - 12px) / var(--lanes) * var(--lane));width:calc((100% - 12px) / var(--lanes) - (var(--lanes) - 1) * 3px);
+  top:calc(var(--t) + 2px);height:calc(var(--h) - 4px)}
+.wk-now{left:0;right:0;top:auto;bottom:auto;width:auto;height:1px;margin:0;background:#d65a6e}
+.wk-now::before{top:-3px;left:-3px}
+@media (max-width:640px){
+  .wv{--tw:42px;--rowh:52px}
+  .wv-day{font-size:13px;height:40px}
+  .wv-times span{font-size:10.5px}
+  .wv-bar{padding:6px 6px 4px;left:calc(2px + (100% - 4px) / var(--lanes) * var(--lane));width:calc((100% - 4px) / var(--lanes) - (var(--lanes) - 1) * 2px)}
+  .wv-bar b{font-size:12px}.wv-bar small{font-size:10px;white-space:normal}
+}
+.wv{--rowh:66px}
+.wv-col.today{background:none}
+.wv-bar{padding:7px 10px 6px;gap:1px}
+.wv-bar b{line-height:1.3}
+@media (max-width:640px){.wv{--rowh:64px}.wv-bar{padding:5px 5px 4px}.wv-day.today::after{display:none}}
+@media (max-width:640px){.wv-bar{position:absolute;min-height:0;height:calc(var(--h) - 4px);top:calc(var(--t) + 2px)}}
+@media (max-width:640px){.wv-bar small{display:none}.wv-bar b{font-size:12px;letter-spacing:0}}
+
 </style>
 </head>
 <body>
@@ -1185,28 +1366,26 @@ section.sec:has(.news) .sec-head{max-width:1000px}
   <div class="container">
     <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜課程介紹">Courses</span><h2 data-key="標題｜課程介紹">課程介紹</h2><p data-key="副標題｜課程介紹">劉益宏教授在陽明交大開設的課程</p></div>
     <div class="courses" id="courseList">
-      <div class="course" data-anim="fade-up">
+      <div class="course" data-anim="fade-up" data-time="R34n" data-cat="研究所" data-unit="電控所" data-link="">
         <h3>計算神經科學</h3>
         <p>透過基礎知識、論文研讀與專題實作，理解跨領域的神經科學與腦機介面研究，並能自己動手做。</p>
-        <div class="more">
-          <ol>
-            <li><b>基礎知識（4–5 週）</b>：腦電圖量測與處理、常用腦波特徵與資料收集流程</li>
-            <li><b>論文研讀（3 週）</b>：計算神經科學與腦機介面的近期論文</li>
-            <li><b>專題實作（4–5 週）</b>：自訂題目，分析腦波資料並提出方法，期末報告</li>
-          </ol>
-          <p>評分：心得報告 10%、作業 30%、論文研讀報告 20%、每週專題進度 20%、期末專題報告 20%</p>
-        </div>
+        <div class="more"><ol><li>基礎知識（4–5 週）：腦電圖量測與處理、常用腦波特徵與資料收集流程</li><li>論文研讀（3 週）：計算神經科學與腦機介面的近期論文</li><li>專題實作（4–5 週）：自訂題目，分析腦波資料並提出方法，期末報告</li><li>評分：心得報告 10%、作業 30%、論文研讀報告 20%、每週專題進度 20%、期末專題報告 20%</li></ol></div>
         <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
       </div>
-      <div class="course" data-anim="fade-up" data-delay="100">
+      <div class="course" data-anim="fade-up" data-delay="100" data-time="M567" data-cat="研究所" data-unit="電控所" data-link="">
         <h3>機器學習</h3>
-        <p>課程大綱與開課學期請查詢<a href="https://timetable.nycu.edu.tw/" target="_blank" rel="noopener">陽明交大課程時間表</a>。</p>
+        <p>從演算法的基本概念出發，學習數學推導、程式實作與分析，並具備閱讀機器學習論文、在不同研究領域快速提出解決方案的能力。</p>
+        <div class="more"><ol><li>基礎與分類（7 週）：機器學習基礎、多類別分類設計流程、簡單分類器與交叉驗證、SVM、降維、特徵選擇</li><li>異常偵測與應用（3 週）：Novelty detection、機器學習新興應用介紹</li><li>神經網路（3 週）：基礎、學習演算法、深度學習與 CNN</li><li>論文報告（2 週）：分組研讀論文並上台報告（每組 15–20 分鐘）</li><li>先修：微積分、工程數學、線性代數</li><li>評分：作業 30%、期中考 30%、期末考 20%、論文閱讀與報告 15%、實習與參訪心得 5%</li></ol></div>
+        <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
       </div>
-      <div class="course" data-anim="fade-up" data-delay="200">
+      <div class="course" data-anim="fade-up" data-delay="200" data-time="T34 R7" data-cat="大學部" data-unit="電機系" data-link="">
         <h3>線性代數</h3>
-        <p>課程大綱與開課學期請查詢<a href="https://timetable.nycu.edu.tw/" target="_blank" rel="noopener">陽明交大課程時間表</a>。</p>
+        <p>電機系必修課，從線性方程組到特徵值與二次型，建立工程與機器學習最核心的數學基礎。</p>
+        <div class="more"><ol><li>線性方程組（3 週）：Linear Equations in Linear Algebra</li><li>矩陣與行列式（3 週）：Matrix Algebra、Determinants</li><li>向量空間（3 週）：Vector Spaces</li><li>特徵值與特徵向量（3 週）：Eigenvalues and Eigenvectors</li><li>正交與最小平方法（3 週）：Orthogonality and Least Squares</li><li>對稱矩陣與二次型（1 週）：Symmetric Matrices and Quadratic Forms</li><li>教科書：David C. Lay, Linear Algebra and Its Applications (6th Global Edition)</li><li>評分：課堂參與 5%、第一次期中考 25%、第二次期中考 35%、期末考 35%</li></ol></div>
+        <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
       </div>
     </div>
+    <div class="tt-wrap" id="courseTable" hidden></div>
   </div>
 </section>
 
@@ -1781,16 +1960,21 @@ async function applySheetContent() {
   // 課程：課程名稱 / 簡介 / 詳細內容 / 連結；分頁清空 → 整個「課程」區塊隱藏
   if (courses) {
     const C = courses.filter((r) => r["課程名稱"]);
+    const slots = C.map((r) => parseSlots(r["上課時間"]));
     document.getElementById("courseList").innerHTML = C.map((r, i) => {
       const more = paras(r["詳細內容"]);
-      return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}">
+      // 名稱下面一行小字：類別・開課單位　上課時間（有填才顯示）
+      const meta = [[r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), slotText(slots[i])].filter(Boolean);
+      return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}" data-c="${i}" style="--cc:${CC[i % CC.length][1]};--cb:${CC[i % CC.length][0]}">
         <h3>${esc(r["課程名稱"])}</h3>
+        ${meta.length ? `<div class="course-meta">${meta.map((x, k) => `<span>${x}</span>`).join("")}</div>` : ""}
         ${r["簡介"] || safeUrl(r["連結"]) ? `<p>${esc(r["簡介"])}${safeUrl(r["連結"]) ? `　<a href="${esc(safeUrl(r["連結"]))}" target="_blank" rel="noopener">課程連結</a>` : ""}</p>` : ""}
         ${more.length ? `<div class="more"><ol>${more.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
         <button class="toggle" data-more>${esc(T("課程｜展開按鈕", "查看課程內容"))} ${ICON("bi-chevron-down")}</button>` : ""}
       </div>`;
     }).join("");
     if (!C.length) hideSection("courses");
+    renderTimetable(C, slots);
     equalCourses();
   }
 
@@ -2061,7 +2245,7 @@ function brainField(canvas) {
   // 1. 產生大腦形狀的點：左右兩個半球（表面有腦回起伏）＋小腦＋腦幹
   const pts = [];
   const gyri = (u, v) => 1 + 0.07 * Math.sin(7 * u + 3 * Math.sin(5 * v)) * Math.sin(6 * v + 2 * Math.cos(4 * u));
-  const nHemi = small ? 420 : 720;
+  const nHemi = small ? 560 : 950;
   for (const side of [-1, 1]) {
     for (let i = 0; i < nHemi; i++) {
       const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1);
@@ -2074,16 +2258,18 @@ function brainField(canvas) {
       pts.push([x, y + 0.08, z]);
     }
   }
+  const nCereb = pts.length;                              // 前面這些是大腦（左右半球）的點
   for (let i = 0; i < (small ? 60 : 100); i++) {        // 小腦
     const u = rnd() * Math.PI * 2, v = Math.acos(2 * rnd() - 1);
     pts.push([-0.95 + 0.38 * Math.sin(v) * Math.cos(u), -0.55 + 0.22 * Math.cos(v), 0.55 * Math.sin(v) * Math.sin(u)]);
   }
-  for (let i = 0; i < 24; i++) {                         // 腦幹
+  for (let i = 0; i < 0; i++) {                          // 腦幹（藏在大腦正下方，從外面看會像點掉到臉頰旁，所以不畫）
     const a = rnd() * Math.PI * 2, t = rnd();
     pts.push([-0.42 - t * 0.12 + 0.1 * Math.cos(a), -0.55 - t * 0.55, 0.1 * Math.sin(a)]);
   }
-  // 把大腦縮小放進頭裡（大腦在頭的上半部）
-  for (const q of pts) { q[0] = q[0] * 0.56 - 0.02; q[1] = q[1] * 0.56 + 0.42; q[2] *= 0.56; }
+  // 把大腦放進頭裡，比例依解剖資料：腦長約為頭長的 85%、腦寬約 90%；頭皮到皮質約 1.4 cm（頂部留一點空隙）；
+  // 額葉底部在眉毛上方、顳葉下緣約在顴骨弓／耳朵上半的高度，小腦在後腦下方、耳朵後面
+  for (const q of pts) { q[0] = q[0] * (q[0] < 0 ? 0.80 : 0.70) - 0.05; q[1] = q[1] * 0.70 + 0.23; q[2] *= 0.84; }
   const N = pts.length;
 
   // 人頭：形狀取自 3D 掃描人頭模型（Lee Perry-Smith head, Infinite-Realities, CC BY 3.0），
@@ -2114,6 +2300,56 @@ function brainField(canvas) {
     const T = th * Math.PI / 180, A = al * Math.PI / 180, r = rAt(th, al);
     return [Math.sin(T) * Math.cos(A) * r, Math.cos(T) * r, -Math.sin(T) * Math.sin(A) * r];
   };
+  // 1b. 讓大腦貼合頭骨內側：量出每個方向「頭皮的距離」與「大腦目前的外緣」，
+  //     把大腦往外撐（或往內收）到頭皮內側固定比例的位置 —— 前額、頭頂、後腦都一樣飽滿，也不會凸出頭外
+  //     （頭皮＋頭骨＋腦脊髓液約 1.4 cm，相當於頭半徑的 13% 左右）
+  {
+    const L = 0.87, BT = 6, BA = 6, nT = 180 / BT, nA = 360 / BA;
+    const bin = (th, al) => [Math.min(nT - 1, Math.floor(th / BT)), ((Math.floor((al + 180) / BA) % nA) + nA) % nA];
+    const env = new Float32Array(nT * nA);
+    for (let i = 0; i < nCereb; i++) {
+      const q = pts[i], [th, al] = dirAng(q), [bt, ba] = bin(th, al);
+      env[bt * nA + ba] = Math.max(env[bt * nA + ba], Math.hypot(...q));
+    }
+    // 平滑：取附近格子的最大值，空格子用鄰居補
+    const envS = new Float32Array(nT * nA);
+    for (let t = 0; t < nT; t++) for (let a2 = 0; a2 < nA; a2++) {
+      let m = 0;
+      for (let dt = -1; dt <= 1; dt++) for (let da = -1; da <= 1; da++) {
+        const tt = t + dt; if (tt < 0 || tt >= nT) continue;
+        m = Math.max(m, env[tt * nA + ((a2 + da + nA) % nA)]);
+      }
+      envS[t * nA + a2] = m;
+    }
+    const fac = (th, al) => {
+      const [bt, ba] = bin(th, al), e = envS[bt * nA + ba], R = rAt(th, al);
+      return e > 0 && R > 0 ? (L * R) / e : 1;
+    };
+    for (let i = 0; i < pts.length; i++) {
+      const q = pts[i], r = Math.hypot(...q);
+      if (!r) continue;
+      const [th, al] = dirAng(q);
+      // 大腦上半部（耳朵以上）撐到頭骨內側；耳朵以下（顳葉底、腦幹、小腦）沿用同一經度在耳朵高度的比例，避免往臉或脖子長
+      let f = i < nCereb ? fac(Math.min(th, 84), al) : 1;
+      if (i >= nCereb) f = fac(84, al) * 0.97;
+      let nr = r * f;
+      const R = rAt(th, al);
+      if (R > 0) nr = Math.min(nr, L * R);           // 保險：任何方向都不超出頭皮內側
+      const k = nr / r; q[0] *= k; q[1] *= k; q[2] *= k;
+      // 大腦底部依真實解剖往下延伸（這個模型的座標：鼻尖 y≈-0.42、耳垂 -0.34、耳朵上緣 -0.08、頭頂 1.09）：
+      //   額葉底部＝眼眶頂（約 y -0.05）；顳葉在兩側往下到顴骨弓／耳道高度（約 y -0.2）；
+      //   枕葉底部＝小腦天幕、枕骨隆突附近（約 y -0.1）；中線底部（下視丘一帶）比兩側高
+      if (i < nCereb) {
+        const x = q[0], side = Math.min(1, Math.abs(q[2]) / 0.55);
+        const sm = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+        let floor = -0.2 + 0.15 * sm(0.3, 0.7, x) + 0.1 * sm(-0.4, -0.75, x);   // 前：-0.05、中（顳葉）：-0.2、後：-0.1
+        floor = floor + (1 - side) * Math.max(0, -0.05 - floor);                   // 靠中線的底部不像顳葉那麼低
+        if (q[1] < floor) q[1] = floor + rnd() * 0.07;                            // 低過底線的點散回底部附近（不會排成一條直線）
+        const [th2, al2] = dirAng(q), R2 = rAt(th2, al2), r2 = Math.hypot(...q);
+        if (R2 > 0 && r2 > L * R2) { const k2 = (L * R2) / r2; q[0] *= k2; q[1] *= k2; q[2] *= k2; }   // 往下拉之後仍不超出頭皮內側
+      } else if (q[1] < -0.42) q[1] = -0.42 - 0.05 * (1 - Math.exp((q[1] + 0.42) / 0.05));
+    }
+  }
   const head = [], hnorm = [], hfade = [], hfeat = [];   // （保留給點狀效果，目前不用）
   // 網格人頭：像 3D 建模的線框，經線＋緯線貼在頭的表面
   const mesh = [];                       // 每條線：[[點, 法向量, 淡出係數], ...]
@@ -2537,6 +2773,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   tlPrep(); watchAnim();
   document.querySelectorAll("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count)));
+  staticTimetable();
   await Promise.all([renderMembers(), renderNews(), renderPublications(), renderContact()].map((p) => Promise.resolve(p).catch((e) => console.error(e))));
   restoreScroll();
 });
@@ -2610,6 +2847,181 @@ function equalCourses() {
 addEventListener("resize", () => { clearTimeout(equalCourses.t); equalCourses.t = setTimeout(equalCourses, 150); });
 document.fonts?.ready.then(equalCourses);
 addEventListener("load", equalCourses);
+
+/* ---------- 課表 ----------
+   試算表「課程」分頁的「上課時間」用陽明交大課表的寫法：星期代碼＋節次，例如
+   T34（週二 3、4 節）、R7（週四 第 7 節）、M567、R34n；一門課好幾個時段用空白或逗號隔開：T34 R7
+   也可以寫中文星期：二34 四7。後面接教室代碼（T34-EC022）也沒關係，會自動忽略。 */
+const PERIODS = [
+  ["1", "08:00", "08:50"], ["2", "09:00", "09:50"], ["3", "10:10", "11:00"], ["4", "11:10", "12:00"],
+  ["n", "12:20", "13:10"], ["5", "13:20", "14:10"], ["6", "14:20", "15:10"], ["7", "15:30", "16:20"],
+  ["8", "16:30", "17:20"], ["9", "17:30", "18:20"], ["a", "18:30", "19:20"], ["b", "19:30", "20:20"], ["c", "20:30", "21:20"],
+];
+const PCODE = PERIODS.map((p) => p[0]);
+const DAYS = [["M", "一", "Mon"], ["T", "二", "Tue"], ["W", "三", "Wed"], ["R", "四", "Thu"], ["F", "五", "Fri"], ["S", "六", "Sat"]];
+// 每門課一組顏色：[底色, 字／邊的顏色]
+const CC = [["#e7f0fa", "#1167a8"], ["#fbe9ed", "#c8475d"], ["#e9edf3", "#1f3550"], ["#e3f4f1", "#1f7a72"], ["#eeebfa", "#5a4fb0"], ["#fbf3de", "#a77b1c"]];
+
+function parseSlots(v) {
+  const out = [];
+  const s = String(v || "").replace(/[，、；;]/g, " ");
+  const re = /([MTWRFS一二三四五六])\s*((?:[1-9nabc](?:\s*[-–~]\s*[1-9nabc])?)+)/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const d = DAYS.findIndex((x) => x[0] === m[1] || x[1] === m[1]);
+    const ps = [];
+    m[2].replace(/\s/g, "").replace(/([1-9nabc])[-–~]([1-9nabc])|([1-9nabc])/g, (_, a, b, c) => {
+      if (c) ps.push(c);
+      else { const i = PCODE.indexOf(a), j = PCODE.indexOf(b); for (let k = Math.min(i, j); k <= Math.max(i, j); k++) ps.push(PCODE[k]); }
+    });
+    ps.forEach((p) => out.push({ d, p: PCODE.indexOf(p) }));
+  }
+  return out.filter((x) => x.d >= 0 && x.p >= 0);
+}
+// 「週二 10:10–12:00、週四 15:30–16:20」
+function slotText(sl) {
+  if (!sl.length) return "";
+  const parts = [];
+  DAYS.forEach((day, d) => {
+    const ps = [...new Set(sl.filter((x) => x.d === d).map((x) => x.p))].sort((a, b) => a - b);
+    let i = 0;
+    while (i < ps.length) {
+      let j = i;
+      while (j + 1 < ps.length && ps[j + 1] === ps[j] + 1) j++;
+      parts.push(`週${day[1]} ${PERIODS[ps[i]][1]}–${PERIODS[ps[j]][2]}`);
+      i = j + 1;
+    }
+  });
+  return parts.join("、");
+}
+function renderTimetable(C, slots) {
+  const box = document.getElementById("courseTable");
+  if (!box) return;
+  const all = slots.flat();
+  if (!all.length) { box.hidden = true; return; }
+  const toM = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const nDays = all.some((x) => x.d === 5) ? 6 : 5;
+  // 時間軸：08:00 到 17:30（有更晚的課就延長到那堂課結束後的整點）
+  const t0 = 8 * 60;
+  const t1 = Math.max(17 * 60 + 30, Math.ceil(Math.max(...all.map((x) => toM(PERIODS[x.p][2]))) / 60) * 60);
+  const pct = (m) => ((m - t0) / (t1 - t0)) * 100;
+  // 每天：把同一門課連續的節次合成一段
+  const days = DAYS.slice(0, nDays).map((day, d) => {
+    const segs = [];
+    slots.forEach((sl, c) => {
+      const ps = [...new Set(sl.filter((x) => x.d === d).map((x) => x.p))].sort((a, b) => a - b);
+      let k = 0;
+      while (k < ps.length) { let e = k; while (e + 1 < ps.length && ps[e + 1] === ps[e] + 1) e++; segs.push({ c, a: toM(PERIODS[ps[k]][1]), b: toM(PERIODS[ps[e]][2]) }); k = e + 1; }
+    });
+    segs.sort((x, y) => x.a - y.a);
+    // 時間重疊的課分成上下兩排
+    const lanes = [];
+    segs.forEach((g) => { let l = lanes.findIndex((end) => end <= g.a); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = g.b; g.l = l; });
+    segs.forEach((g) => { g.n = lanes.length; });
+    return { day, segs };
+  });
+  const hh = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const ticks = []; for (let m = t0; m <= t1; m += 60) ticks.push(m);
+  const noonA = toM(PERIODS[PCODE.indexOf("n")][1]), noonB = toM(PERIODS[PCODE.indexOf("n")][2]);
+  let order = 0;
+  // 直式：上方是星期（欄），左邊是時間（列）
+  const cols = days.map(({ day, segs }, d) => `
+      <div class="wv-col" data-d="${d}">
+        ${segs.map((g) => `<button class="wk-bar wv-bar tt-c" data-c="${g.c}" style="--cc:${CC[g.c % CC.length][1]};--t:${pct(g.a)}%;--h:${pct(g.b) - pct(g.a)}%;--lane:${g.l};--lanes:${g.n};--k:${order++}">
+            <b>${esc(C[g.c]["課程名稱"])}</b><small>${hh(g.a)}–${hh(g.b)}</small></button>`).join("")}
+      </div>`).join("");
+  const title = T("課程｜課表標題", "每週課表"), hint = T("課程｜課表提示", "點選課程查看介紹");
+  const rest = C.map((r, i) => i).filter((i) => !slots[i].length);
+  box.innerHTML = `<div class="tt-head">${title ? `<h3 class="tt-title">${esc(title)}</h3>` : ""}${hint ? `<span class="tt-hint">${esc(hint)}</span>` : ""}</div>
+    <div class="wv" style="--hours:${(t1 - t0) / 60};--days:${nDays}">
+      <div class="wv-head"><div></div>${days.map(({ day }, d) => `<div class="wv-day" data-d="${d}">週${day[1]}</div>`).join("")}</div>
+      <div class="wv-body">
+        <div class="wv-times">${ticks.map((m) => `<span style="top:${pct(m)}%">${hh(m)}</span>`).join("")}</div>
+        ${cols}
+      </div>
+    </div>
+    ${rest.length ? `<div class="tt-rest"><span>${esc(T("課程｜其他課程", "其他課程"))}</span>${rest.map((c) => `<button class="wk-chip tt-c" data-c="${c}" style="--cc:${CC[c % CC.length][1]}">${esc(C[c]["課程名稱"])}</button>`).join("")}</div>` : ""}`;
+  box.hidden = false;
+  document.getElementById("courses").classList.add("has-tt");
+  box.addEventListener("click", (e) => { const b = e.target.closest(".tt-c"); if (b) openCourse(C, slots, Number(b.dataset.c), b); });
+  // 同一門課的所有時段一起亮
+  box.querySelectorAll(".tt-c").forEach((el) => {
+    el.addEventListener("mouseenter", () => { box.classList.add("focus"); box.querySelectorAll(`.tt-c[data-c="${el.dataset.c}"]`).forEach((x) => x.classList.add("hl")); });
+    el.addEventListener("mouseleave", () => { box.classList.remove("focus"); box.querySelectorAll(".tt-c.hl").forEach((x) => x.classList.remove("hl")); });
+  });
+  // 今天那一列標出來；上課時間範圍內畫一條「現在」的直線
+  const placeNow = () => {
+    box.querySelectorAll(".today").forEach((x) => x.classList.remove("today"));
+    box.querySelector(".wk-now")?.remove();
+    const now = new Date(), d = now.getDay() - 1;
+    if (d < 0 || d >= nDays) return;
+    box.querySelector(`.wv-day[data-d="${d}"]`)?.classList.add("today");
+    const col = box.querySelector(`.wv-col[data-d="${d}"]`);
+    col?.classList.add("today");
+    const mins = now.getHours() * 60 + now.getMinutes();
+    if (!col || mins < t0 || mins > t1) return;
+    const ln = document.createElement("i");
+    ln.className = "wk-now"; ln.style.top = pct(mins) + "%";
+    col.appendChild(ln);
+  };
+  // （原本會標出「今天」和現在時間，已取消）
+  void placeNow;
+  // 捲到課表時，課程依序從左邊長出來
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { box.classList.add("in"); io2.disconnect(); } }), { threshold: 0.25 });
+  io2.observe(box);
+}
+
+/* ---------- 課程介紹側欄（點課表上的課打開） ---------- */
+function openCourse(C, slots, c, from) {
+  let dw = document.getElementById("courseDrawer");
+  if (!dw) {
+    dw = document.createElement("div");
+    dw.id = "courseDrawer"; dw.className = "cdrawer";
+    dw.innerHTML = `<div class="cd-backdrop" data-close></div><aside class="cd-panel" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+      <button class="cd-close" data-close aria-label="關閉"><i class="bi"><svg aria-hidden="true"><use href="#bi-x"/></svg></i></button><div class="cd-body"></div></aside>`;
+    document.body.appendChild(dw);
+    dw.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeCourse(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && dw.classList.contains("open")) closeCourse(); });
+  }
+  const r = C[c], col = CC[c % CC.length], more = paras(r["詳細內容"]), link = safeUrl(r["連結"]);
+  const unit = [r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), when = slotText(slots[c]);
+  dw.style.setProperty("--cc", col[1]); dw.style.setProperty("--cb", col[0]);
+  dw.querySelector(".cd-body").innerHTML = `
+    <div class="cd-top">${unit ? `<span class="cd-unit">${unit}</span>` : ""}<h3 id="cdTitle">${esc(r["課程名稱"])}</h3>${when ? `<div class="cd-when">${esc(when)}</div>` : ""}</div>
+    ${r["簡介"] ? `<p class="cd-intro">${esc(r["簡介"])}</p>` : ""}
+    ${more.length ? `<h4 class="cd-h">${esc(T("課程｜內容小標", "課程內容"))}</h4><ol class="cd-list">${more.map((x) => {
+      const m = x.match(/^([^：:]{1,40})[：:]\s*(.+)$/);
+      return `<li>${m ? `<b>${esc(m[1])}</b><span>${esc(m[2])}</span>` : `<span>${esc(x)}</span>`}</li>`; }).join("")}</ol>` : ""}
+    ${link ? `<a class="cd-link" href="${esc(link)}" target="_blank" rel="noopener">${esc(T("課程｜連結文字", "課程網頁"))}<i class="bi"><svg aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i></a>` : ""}`;
+  dw.querySelector(".cd-panel").scrollTop = 0;
+  document.querySelectorAll("#courseTable .tt-c").forEach((x) => x.classList.toggle("sel", x.dataset.c === String(c)));
+  openCourse.from = from;
+  dw.classList.add("open");
+  document.documentElement.classList.add("cd-lock");
+  setTimeout(() => dw.querySelector(".cd-close").focus({ preventScroll: true }), 50);
+}
+function closeCourse() {
+  const dw = document.getElementById("courseDrawer");
+  if (!dw) return;
+  dw.classList.remove("open");
+  document.documentElement.classList.remove("cd-lock");
+  document.querySelectorAll("#courseTable .tt-c.sel").forEach((x) => x.classList.remove("sel"));
+  openCourse.from?.focus({ preventScroll: true });
+}
+
+// 試算表讀不到時（或還沒設定），用網頁裡內建的課程資料做課表，畫面才不會空掉
+function staticTimetable() {
+  if (document.getElementById("courses")?.classList.contains("has-tt")) return;
+  const cards = [...document.querySelectorAll("#courseList .course[data-time]")];
+  if (!cards.length) return;
+  const C = cards.map((el) => ({
+    "課程名稱": el.querySelector("h3")?.textContent.trim() || "",
+    "簡介": el.querySelector(":scope > p")?.textContent.trim() || "",
+    "詳細內容": [...el.querySelectorAll(".more li")].map((li) => li.textContent.trim()).join("\n"),
+    "連結": el.dataset.link || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "", "上課時間": el.dataset.time || "",
+  }));
+  renderTimetable(C, C.map((r) => parseSlots(r["上課時間"])));
+}
 
 </script>
 </body>
