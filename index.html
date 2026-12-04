@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -833,7 +833,7 @@ section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:
 @media (max-width:600px){.members{gap:12px}.member .info{padding:0 12px 12px}.member .info h4{font-size:15px}.member .info .grade{font-size:11.5px}.member .over{padding:12px 12px 60px;font-size:12px}}
 @media (max-width:600px){.member:hover .info{padding:0 12px 12px}.member:hover .info h4{font-size:15px}}
 
-/* 指導教授照片：滑過時金色流動邊框 */
+/* v8.1 指導教授照片：滑過時金色流動邊框（同已畢業成員） */
 .advisor .photo .frame img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .advisor .photo:hover .frame img{transform:scale(1.03)}
 .advisor .photo::after{content:"";position:absolute;inset:-3px;border-radius:13px;padding:3px;pointer-events:none;z-index:3;
@@ -845,6 +845,42 @@ section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:
 .advisor .photo .frame{transition:box-shadow .3s ease}
 .advisor .photo:hover .frame{box-shadow:0 18px 40px rgba(176,131,42,.28),0 0 0 6px rgba(224,178,74,.18)}
 @media (prefers-reduced-motion:reduce){.advisor .photo::after{animation:none}}
+
+/* v9 最新消息：拿掉卡片，改成跟論文同一套的編排（細線分隔、日期欄、標題為主） */
+.news{max-width:1000px!important}
+section.sec:has(.news) .sec-head{max-width:1000px}
+.news-item,.news-item:hover{display:grid!important;grid-template-columns:150px 1fr;gap:36px;align-items:baseline;
+  background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;
+  padding:30px 0!important;margin:0!important;transform:none!important}
+.news-item:last-child{border-bottom:1px solid var(--line)!important}
+.news-item::before,.news-item::after{display:none!important}
+.news-date{width:auto!important;border:0!important;padding:0!important;margin:0!important;font-size:15px;font-weight:300;letter-spacing:.06em;
+  color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.news-item:first-child .news-date{color:var(--primary);font-weight:500}
+.news-body h4{margin:0;font-size:18px;font-weight:600;line-height:1.55;color:var(--dark)}
+.news-body h4 a{color:inherit;text-decoration:none;transition:color .2s}
+.news-body h4 a .bi{display:inline-block;width:.8em;height:.8em;margin-left:6px;vertical-align:.05em;color:var(--sub);transition:color .2s,transform .2s}
+.news-body h4 a .bi svg{width:100%;height:100%}
+.news-item.has-link:hover h4 a{color:var(--primary)}
+.news-item.has-link:hover h4 a .bi{color:var(--primary);transform:translate(2px,-2px)}
+.news-body p{margin:8px 0 0;font-size:15px;line-height:1.8;color:var(--sub);max-width:62ch}
+.news-tag{display:block!important;background:none!important;padding:0!important;border:0!important;border-radius:0!important;margin:0 0 6px!important;
+  font-size:13px!important;font-weight:500;letter-spacing:.08em;color:var(--primary)!important}
+@media (max-width:640px){.news-item,.news-item:hover{grid-template-columns:1fr;gap:6px;padding:22px 0!important}.news-body h4{font-size:16.5px}.news-body p{font-size:14.5px}}
+
+/* v9.1 成員篩選：「畢業校友」選中時改金色（跟校友卡片金邊同色系） */
+#memberFilter button[data-f="alumni"].active{color:#b8862b}
+#memberFilter button[data-f="alumni"].active::after{background:linear-gradient(90deg,#e0b24a,#b8862b)}
+#memberFilter button[data-f="alumni"]:hover{color:#b8862b}
+#memberFilter button[data-f="alumni"].active,#memberFilter button[data-f="alumni"]:hover{color:#d9a514}
+#memberFilter button[data-f="alumni"].active::after{background:linear-gradient(90deg,#f5cf55,#d9a514)}
+
+/* v9.2 BATLAB 字樣漸層加強 */
+.hero h1 .bat-word b{background-image:linear-gradient(115deg,#06325c 0%,#0f6bb3 45%,#5fb8f0 100%)}
+.hero h1 .bat-word i{background-image:linear-gradient(115deg,#9c1c38 0%,#dc4f67 50%,#f7a3b1 100%)}
+.hero .sub{font-size:19px;letter-spacing:.03em;color:#56657a}
+@media (max-width:640px){.hero .sub{font-size:15.5px}}
+
 </style>
 </head>
 <body>
@@ -957,7 +993,7 @@ section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:
         <div class="role" id="piRole">國立陽明交通大學 電控工程研究所 教授</div>
         <div class="tabs" data-tabs="pi">
           <button class="active" data-pane="pi-1" data-key="教授分頁｜研究專長">研究專長</button>
-         <button data-pane="pi-4" data-key="教授分頁｜榮譽與服務">榮譽與服務</button>
+          <button data-pane="pi-4" data-key="教授分頁｜榮譽與服務">榮譽與服務</button>
           <button data-pane="pi-3" data-key="教授分頁｜經歷">經歷與學歷</button>
           <button data-pane="pi-5" data-key="教授分頁｜聯絡方式">聯絡方式</button>
         </div>
@@ -1300,7 +1336,7 @@ function parseCSV(text) {
     } else cell += c;
   }
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  const head = (rows.shift() || []).map((h) => h.trim());
+  const head = (rows.shift() || []).map((h, i) => h.trim() || `_col${i}`);
   return rows
     .filter((r) => r.some((v) => v.trim() !== ""))
     .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
@@ -1346,13 +1382,17 @@ function getData(kind) {
         const rows = await loadSheet(id, SHEET_TABS[kind], REQUIRED[kind]);
         if (kind === "members") {
           const out = { current: [], alumni: [] };
+          // E 欄（研究題目）：欄位名稱就是照片上的小標。改成「專長」就顯示專長；改成「:」或留空就不顯示小標
+          const keys = rows.length ? Object.keys(rows[0]) : [];
+          const tKey = keys.includes("研究題目") ? "研究題目" : keys[4];
+          const tLabel = tKey === "研究題目" ? null : String(tKey || "").replace(/^_col\d+$/, "").replace(/[：:]/g, "").trim();
           rows.forEach((r) => {
             if (!r["姓名"]) return;
             const list = r["狀態"] === "畢業" ? out.alumni : out.current;
             const gname = r["分組"] || (r["狀態"] === "畢業" ? "校友" : "成員");
             let g = list.find((x) => x.group === gname);
             if (!g) list.push((g = { group: gname, members: [] }));
-            g.members.push({ name: r["姓名"], photo: photoUrl(r["照片"]), topic: r["研究題目"], email: r["Email"], degree: r["碩士學歷"], bachelor: r["大學學歷"] });
+            g.members.push({ name: r["姓名"], photo: photoUrl(r["照片"]), topic: r[tKey], topicLabel: tLabel, email: r["Email"], degree: r["碩士學歷"], bachelor: r["大學學歷"] });
           });
           return out;
         }
@@ -1752,7 +1792,7 @@ async function renderMembers() {
         return k && !/^https?$/i.test(k[1].trim()) ? row(k[1].trim(), esc(k[2].trim())) : row(def, esc(v));
       };
       const detail = [
-        own(m.topic, T("成員｜研究題目標籤", "研究")),
+        own(m.topic, m.topicLabel != null ? m.topicLabel : T("成員｜研究題目標籤", "研究")),
         own(m.degree, T("成員｜碩士學歷標籤", "碩士")),
         own(m.bachelor, T("成員｜大學學歷標籤", "學士")),
         row(T("成員｜Email標籤", "Email"), m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ""),
@@ -1793,11 +1833,13 @@ async function renderNews() {
   if (!items.length) { el.innerHTML = `<p style="text-align:center;color:var(--sub)">目前沒有消息</p>`; return; }
   el.innerHTML = items.map((n, i) => {
     const p = dateParts(n.date);
-    return `<div class="news-item" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
-      <div class="news-date"><b>${p.m ? (p.d ? `${p.m}/${p.d}` : `${Number(p.m)} 月`) : p.y}</b><small>${p.m ? p.y : "&nbsp;"}</small></div>
-      <div>
+    const url = safeUrl(n.link);
+    const dt = [p.y, p.m && String(p.m).padStart(2, "0"), p.d && String(p.d).padStart(2, "0")].filter(Boolean).join(".");
+    return `<div class="news-item${url ? " has-link" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
+      <time class="news-date">${esc(dt)}</time>
+      <div class="news-body">
         ${n.tag ? `<span class="news-tag">${esc(n.tag)}</span>` : ""}
-        <h4>${safeUrl(n.link) ? `<a href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">${esc(n.title)}</a>` : esc(n.title)}</h4>
+        <h4>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(n.title)}<i class="bi"><svg aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i></a>` : esc(n.title)}</h4>
         ${n.text ? `<p>${esc(n.text)}</p>` : ""}
       </div>
     </div>`;
