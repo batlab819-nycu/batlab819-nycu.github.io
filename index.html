@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1005,6 +1005,10 @@ section.sec:has(.news) .sec-head{max-width:1000px}
 .course{display:flex;flex-direction:column}
 .course .toggle{margin-top:auto;padding-top:18px;align-self:flex-start}
 
+/* v12.4 課程：改回各自獨立的高度（同高由程式設定 min-height），展開不會牽動旁邊；滑鼠點按鈕不出現藍框 */
+.courses{align-items:start!important}
+.course .toggle:focus:not(:focus-visible){outline:none}
+
 </style>
 </head>
 <body>
@@ -1787,6 +1791,7 @@ async function applySheetContent() {
       </div>`;
     }).join("");
     if (!C.length) hideSection("courses");
+    equalCourses();
   }
 
   // 常見問題：問題 / 回答 / 資料夾（選填）；同一個資料夾的問題收在一起，點開資料夾再點開問題
@@ -2553,14 +2558,16 @@ let scrollTouched = false;
 function restoreScroll() {
   let st = null;
   try { st = JSON.parse(sessionStorage.getItem("batScroll") || "null"); } catch (e) {}
+  // 網址帶 #成員 這類錨點（別人分享的連結）→ 跳到那一區，跳完把 # 拿掉，之後重新整理就回到自己看的位置
+  const hash = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : "";
+  if (hash) history.replaceState(null, "", location.pathname + location.search);
   const go = () => {
     if (scrollTouched) return;  // 使用者已經自己捲了，就不要再拉他
+    if (hash) { document.getElementById(hash)?.scrollIntoView({ behavior: "instant" }); return; }
     if (st && st.path === location.pathname) {
       const sec = st.id && document.getElementById(st.id);
       const y = sec ? sec.getBoundingClientRect().top + scrollY + st.off : st.y;
       scrollTo({ top: Math.max(0, y), behavior: "instant" });
-    } else if (location.hash.length > 1) {
-      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
     }
   };
   go();
@@ -2570,8 +2577,39 @@ function restoreScroll() {
 // 一開始先跳到大概的位置，避免畫面先停在最上面再跳下去
 try {
   const st0 = JSON.parse(sessionStorage.getItem("batScroll") || "null");
-  if (st0 && st0.path === location.pathname) scrollTo(0, st0.y);
+  if (st0 && st0.path === location.pathname && location.hash.length < 2) scrollTo({ top: st0.y, behavior: "instant" });
 } catch (e) {}
+
+// 選單等站內連結：平滑捲過去，但不在網址留下 #xxx（留著的話，重新整理會被瀏覽器拉回那個區塊）
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const id = decodeURIComponent(a.getAttribute("href").slice(1));
+  const el = id ? document.getElementById(id) : null;
+  if (!id) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: "smooth" });
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+});
+
+// 課程卡片：收合時同一排一樣高（取最高的那張），展開時只有那一張變長，旁邊的不受影響
+function equalCourses() {
+  const cards = [...document.querySelectorAll("#courseList .course")];
+  if (!cards.length) return;
+  const opened = cards.filter((c) => c.classList.contains("open"));
+  opened.forEach((c) => c.classList.remove("open"));
+  cards.forEach((c) => { c.style.minHeight = ""; });
+  const one = getComputedStyle(document.getElementById("courseList")).gridTemplateColumns.split(" ").length <= 1;
+  if (!one) {
+    const h = Math.max(...cards.map((c) => c.offsetHeight));
+    cards.forEach((c) => { c.style.minHeight = h + "px"; });
+  }
+  opened.forEach((c) => c.classList.add("open"));
+}
+addEventListener("resize", () => { clearTimeout(equalCourses.t); equalCourses.t = setTimeout(equalCourses, 150); });
+document.fonts?.ready.then(equalCourses);
+addEventListener("load", equalCourses);
 
 </script>
 </body>
