@@ -833,6 +833,18 @@ section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:
 @media (max-width:600px){.members{gap:12px}.member .info{padding:0 12px 12px}.member .info h4{font-size:15px}.member .info .grade{font-size:11.5px}.member .over{padding:12px 12px 60px;font-size:12px}}
 @media (max-width:600px){.member:hover .info{padding:0 12px 12px}.member:hover .info h4{font-size:15px}}
 
+/* 指導教授照片：滑過時金色流動邊框 */
+.advisor .photo .frame img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.advisor .photo:hover .frame img{transform:scale(1.03)}
+.advisor .photo::after{content:"";position:absolute;inset:-3px;border-radius:13px;padding:3px;pointer-events:none;z-index:3;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  background:conic-gradient(from var(--gold-a),#ffe9a8,#b8862b,#fffbe8,#e0b24a,#8f6a1f,#ffe9a8);
+  opacity:0;transition:opacity .3s ease;animation:goldSpin 2.6s linear infinite}
+.advisor .photo:hover::after{opacity:1}
+.advisor .photo .frame{transition:box-shadow .3s ease}
+.advisor .photo:hover .frame{box-shadow:0 18px 40px rgba(176,131,42,.28),0 0 0 6px rgba(224,178,74,.18)}
+@media (prefers-reduced-motion:reduce){.advisor .photo::after{animation:none}}
 </style>
 </head>
 <body>
