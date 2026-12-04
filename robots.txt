@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://batlab819-nycu.github.io/sitemap.xml
