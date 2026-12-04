@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -999,6 +999,11 @@ section.sec:has(.news) .sec-head{max-width:1000px}
 
 /* v12.2 拿掉每個標題上方的短藍線 */
 .sec-head h2::before{display:none!important}
+
+/* v12.3 課程卡片同高：同一排一樣高，「查看課程內容」對齊在卡片底部 */
+.courses{align-items:stretch!important}
+.course{display:flex;flex-direction:column}
+.course .toggle{margin-top:auto;padding-top:18px;align-self:flex-start}
 
 </style>
 </head>
@@ -2527,11 +2532,46 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   tlPrep(); watchAnim();
   document.querySelectorAll("[data-count]").forEach((n) => countUp(n, Number(n.dataset.count)));
-  renderMembers();
-  renderNews();
-  renderPublications();
-  renderContact();
+  await Promise.all([renderMembers(), renderNews(), renderPublications(), renderContact()].map((p) => Promise.resolve(p).catch((e) => console.error(e))));
+  restoreScroll();
 });
+
+/* ---------- 重新整理後回到原本的位置 ----------
+   內容是從試算表載入的，載入前後高度會變，瀏覽器自己記的位置會跑掉（常常跑到上面）。
+   所以離開前記下「在哪個區塊、往下多少」，內容都載完後再捲回去。 */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function saveScroll() {
+  const secs = [...document.querySelectorAll("section[id]")];
+  let cur = null;
+  for (const s of secs) if (s.getBoundingClientRect().top <= 90) cur = s;
+  try { sessionStorage.setItem("batScroll", JSON.stringify({ path: location.pathname, y: scrollY, id: cur?.id || "", off: cur ? scrollY - (cur.getBoundingClientRect().top + scrollY) : 0 })); } catch (e) {}
+}
+addEventListener("pagehide", saveScroll);
+addEventListener("beforeunload", saveScroll);
+let scrollTouched = false;
+["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => { scrollTouched = true; }, { once: true, passive: true }));
+function restoreScroll() {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem("batScroll") || "null"); } catch (e) {}
+  const go = () => {
+    if (scrollTouched) return;  // 使用者已經自己捲了，就不要再拉他
+    if (st && st.path === location.pathname) {
+      const sec = st.id && document.getElementById(st.id);
+      const y = sec ? sec.getBoundingClientRect().top + scrollY + st.off : st.y;
+      scrollTo({ top: Math.max(0, y), behavior: "instant" });
+    } else if (location.hash.length > 1) {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
+    }
+  };
+  go();
+  setTimeout(go, 400);   // 圖片、字型晚一點才到，高度再修正一次
+  setTimeout(go, 1200);
+}
+// 一開始先跳到大概的位置，避免畫面先停在最上面再跳下去
+try {
+  const st0 = JSON.parse(sessionStorage.getItem("batScroll") || "null");
+  if (st0 && st0.path === location.pathname) scrollTo(0, st0.y);
+} catch (e) {}
 
 </script>
 </body>
