@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1733,10 +1733,16 @@ async function renderMembers() {
         : avatar;
       // 滑過照片時顯示的資料：每一項是「小標籤＋內容」，標籤文字在試算表「基本資料」
       const row = (label, val) => (val ? `<div class="row">${label ? `<small>${esc(label)}</small>` : ""}<span>${val}</span></div>` : "");
+      // 格子裡可以自己寫小標：「專長：MDD / BD-II」→ 小標顯示「專長」；只寫「：內容」→ 不顯示小標；沒寫冒號 → 用基本資料的預設小標
+      const own = (val, def) => {
+        const v = String(val || "").trim();
+        const k = v.match(/^([^：:\n]{0,10})[：:]\s*([\s\S]+)$/);
+        return k && !/^https?$/i.test(k[1].trim()) ? row(k[1].trim(), esc(k[2].trim())) : row(def, esc(v));
+      };
       const detail = [
-        row(T("成員｜研究題目標籤", "研究"), esc(m.topic || "")),
-        row(T("成員｜碩士學歷標籤", "碩士"), esc(m.degree || "")),
-        row(T("成員｜大學學歷標籤", "學士"), esc(m.bachelor || "")),
+        own(m.topic, T("成員｜研究題目標籤", "研究")),
+        own(m.degree, T("成員｜碩士學歷標籤", "碩士")),
+        own(m.bachelor, T("成員｜大學學歷標籤", "學士")),
         row(T("成員｜Email標籤", "Email"), m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : ""),
       ].join("");
       const done = T("成員｜已畢業標示", "已畢業");
