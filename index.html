@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1AbSqBv6eJhbTmdufeOX4r_BDFzfXm9px";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -123,7 +123,7 @@ i.bi svg { width: 1em; height: 1em; fill: currentColor; }
 .hero {
   position: relative; overflow: hidden; min-height: 100vh; display: flex; align-items: flex-end;
   padding: 0 0 clamp(130px, 17vh, 190px); text-align: center;
-  background: radial-gradient(1100px 600px at 50% 38%, #ffffff 0%, #eef4fb 55%, #e3edf8 100%);
+  background: radial-gradient(1100px 620px at 50% 36%, #ffffff 0%, #f3f6f9 52%, #e6ecf2 100%);
 }
 /* 背景的互動大腦（滑鼠移動時會跟著轉動、附近的神經元會亮起來） */
 #brainField { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -600,6 +600,94 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
 .member.pro .avatar, .member.pro .pic { color: #1f7a72; background: #ecf6f4; }
 .member.pro .av-wave path { stroke: rgba(31, 122, 114, .25); }
 .member.pro .info .grade { color: #1f7a72; }
+.tl .y { background: none; border-radius: 0; padding: 0; font-size: 14px; font-weight: 500; color: var(--primary); font-variant-numeric: tabular-nums; }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #d3dce6 20%, #d3dce6 80%, transparent); }
+.hero { padding-bottom: clamp(90px, 12vh, 140px); } @media (max-width: 700px) { .hero { padding-bottom: 56px; } }
+
+/* =================================================================
+   v5 配色：一套顏色貫穿全站 —— 深墨藍文字、實驗室藍做重點、紅色只點綴
+   底色只用白與冷灰白兩種；卡片一律白底細線，不用陰影堆疊
+   ================================================================= */
+:root {
+  --primary: #1167a8; --primary-dark: #0b4f82; --primary-soft: #edf3f9;
+  --accent: #c9566b; --dark: #14263b; --ink: #2f3e4e; --sub: #6b7887;
+  --line: #e3e8ee; --bg-soft: #f5f7fa; --shadow: 0 1px 2px rgba(20, 38, 59, .04);
+  --lift: 0 14px 32px rgba(20, 38, 59, .08);
+}
+body { color: var(--ink); }
+h1, h2, h3, h4, h5 { color: var(--dark); }
+section.sec.soft { background: var(--bg-soft); }
+section.sec::before { background-image: radial-gradient(rgba(17, 103, 168, .09) 1px, transparent 1.4px); }
+section.sec::after { opacity: .65; }
+.sec-head h2 { color: var(--dark); }
+.sec-head p { color: var(--sub); }
+.sec-en { -webkit-text-stroke: 1px rgba(17, 103, 168, .09); background: linear-gradient(180deg, rgba(17, 103, 168, .045), rgba(17, 103, 168, .01)); -webkit-background-clip: text; background-clip: text; }
+
+/* 卡片：白底＋細線，滑過時才浮起 */
+.lab-logo, .hist, .course, .faq-item, .news-item, .member, .award { border: 1px solid var(--line); box-shadow: none; }
+.hist:hover, .course:hover, .news-item:hover, .member:hover { box-shadow: var(--lift); border-color: #d6dee7; }
+.hist.now { background: linear-gradient(115deg, #fff 60%, #f1f6fb); border-color: #cfdceb; box-shadow: none; }
+
+/* 最新消息：日期改成排版，不用色塊；分類是小字 */
+.news-item { border-radius: 12px; padding: 20px 24px; gap: 24px; transition: transform .3s, box-shadow .3s, border-color .3s; }
+.news-item:hover { transform: translateY(-2px); }
+.news-date { width: 76px; background: none; border-radius: 0; padding: 2px 18px 2px 0; border-right: 1px solid var(--line); color: var(--primary); text-align: left; }
+.news-date b { font-size: 22px; font-weight: 600; color: var(--primary); letter-spacing: .02em; }
+.news-date small { color: var(--sub); font-size: 12px; letter-spacing: .06em; }
+.news-tag { border: 0; border-radius: 0; padding: 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--accent); margin-bottom: 2px; }
+.news-item h4 { color: var(--dark); }
+
+/* 課程：拿掉上方藍條 */
+.course { border-radius: 12px; border-top: 1px solid var(--line); transition: box-shadow .3s, border-color .3s; }
+.course h3 { color: var(--dark); }
+.course .toggle { font-weight: 500; }
+
+/* 常見問題 */
+.faq-item { border-radius: 12px; }
+.faq-item.open { border-color: #cfdceb; }
+.faq-item.folder { background: #fff; border-color: var(--line); }
+.faq-item.open > button { color: var(--primary); }
+
+/* 聯絡我們：實心淡藍圓底圖示，地圖細框 */
+.cbox { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.cbox i { border: 0; background: var(--primary-soft); color: var(--primary); }
+.cbox h4 { color: var(--dark); }
+.map { border: 1px solid var(--line); box-shadow: none; border-radius: 12px; }
+
+/* 頁尾：深墨藍 */
+.footer { background: #0f2135; color: #a9b7c6; }
+.footer a { color: #a9b7c6; }
+.footer .logo b { color: #fff; }
+.footer .logo b span { color: #e48b99; }
+.footer h4 { color: #fff; }
+.footer .copy { color: #7d8da0; border-top-color: rgba(255, 255, 255, .08); }
+
+/* 回到頂端：深色圓鈕 */
+.to-top { border-radius: 50%; background: var(--dark); box-shadow: 0 6px 18px rgba(20, 38, 59, .2); }
+.to-top:hover { background: var(--primary); }
+
+/* 頁首選單 */
+.navmenu a.active, .navmenu a:hover { color: var(--primary); }
+/* v5.1：獎項不要框線；資料夾裡的問題不要框線 */
+.award, .award:hover { border: 0; border-radius: 0; box-shadow: none; padding: 9px 0; }
+.awards { gap: 2px 0; }
+.sub .faq-item, .sub .faq-item.open { border: 0; border-radius: 0; border-top: 1px solid var(--line); box-shadow: none; }
+.sub .faq-item:first-child { border-top: 0; }
+.tl li { border-bottom-color: #edf0f4; }
+
+/* 聯絡我們：左邊文字清單、右邊地圖，不用卡片 */
+.contact-wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: 56px; align-items: stretch; }
+@media (max-width: 860px) { .contact-wrap { grid-template-columns: 1fr; gap: 28px; } }
+.contact-list { display: flex; flex-direction: column; justify-content: center; }
+.crow { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.crow:first-child { border-top: 1px solid var(--line); }
+.clabel { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .12em; color: var(--sub); margin-bottom: 6px; }
+.clabel .bi, .clabel svg { width: 14px; height: 14px; color: var(--primary); }
+.cval { font-size: 18px; font-weight: 500; color: var(--dark); line-height: 1.6; overflow-wrap: anywhere; }
+.cval a { color: var(--primary); }
+.cval a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.contact-wrap .map { margin: 0; min-height: 340px; border-radius: 14px; border: 1px solid var(--line); box-shadow: none; }
+.contact-wrap .map iframe { height: 100%; min-height: 340px; filter: grayscale(.4) contrast(1.03); }
 
 </style>
 </head>
@@ -645,11 +733,6 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
 <!-- ======= 首屏 ======= -->
 <section class="hero" id="hero">
   <canvas id="brainField" aria-hidden="true"></canvas>
-  <div class="waves" aria-hidden="true">
-  <div class="wl w1" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C80.0%20L20%2C83.8%20L40%2C87.5%20L60%2C91.0%20L80%2C94.1%20L100%2C96.9%20L120%2C99.1%20L140%2C100.7%20L160%2C101.7%20L180%2C102.0%20L200%2C101.7%20L220%2C100.7%20L240%2C99.1%20L260%2C96.9%20L280%2C94.1%20L300%2C91.0%20L320%2C87.5%20L340%2C83.8%20L360%2C80.0%20L380%2C76.2%20L400%2C72.5%20L420%2C69.0%20L440%2C65.9%20L460%2C63.1%20L480%2C60.9%20L500%2C59.3%20L520%2C58.3%20L540%2C58.0%20L560%2C58.3%20L580%2C59.3%20L600%2C60.9%20L620%2C63.1%20L640%2C65.9%20L660%2C69.0%20L680%2C72.5%20L700%2C76.2%20L720%2C80.0%20L740%2C83.8%20L760%2C87.5%20L780%2C91.0%20L800%2C94.1%20L820%2C96.9%20L840%2C99.1%20L860%2C100.7%20L880%2C101.7%20L900%2C102.0%20L920%2C101.7%20L940%2C100.7%20L960%2C99.1%20L980%2C96.9%20L1000%2C94.1%20L1020%2C91.0%20L1040%2C87.5%20L1060%2C83.8%20L1080%2C80.0%20L1100%2C76.2%20L1120%2C72.5%20L1140%2C69.0%20L1160%2C65.9%20L1180%2C63.1%20L1200%2C60.9%20L1220%2C59.3%20L1240%2C58.3%20L1260%2C58.0%20L1280%2C58.3%20L1300%2C59.3%20L1320%2C60.9%20L1340%2C63.1%20L1360%2C65.9%20L1380%2C69.0%20L1400%2C72.5%20L1420%2C76.2%20L1440%2C80.0%20L1440%2C200%20Z%22%20fill%3D%22%23dde9f6%22/%3E%3C/svg%3E")'></div>
-  <div class="wl w2" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C110.0%20L20%2C114.1%20L40%2C118.0%20L60%2C121.3%20L80%2C123.9%20L100%2C125.5%20L120%2C126.0%20L140%2C125.5%20L160%2C123.9%20L180%2C121.3%20L200%2C118.0%20L220%2C114.1%20L240%2C110.0%20L260%2C105.9%20L280%2C102.0%20L300%2C98.7%20L320%2C96.1%20L340%2C94.5%20L360%2C94.0%20L380%2C94.5%20L400%2C96.1%20L420%2C98.7%20L440%2C102.0%20L460%2C105.9%20L480%2C110.0%20L500%2C114.1%20L520%2C118.0%20L540%2C121.3%20L560%2C123.9%20L580%2C125.5%20L600%2C126.0%20L620%2C125.5%20L640%2C123.9%20L660%2C121.3%20L680%2C118.0%20L700%2C114.1%20L720%2C110.0%20L740%2C105.9%20L760%2C102.0%20L780%2C98.7%20L800%2C96.1%20L820%2C94.5%20L840%2C94.0%20L860%2C94.5%20L880%2C96.1%20L900%2C98.7%20L920%2C102.0%20L940%2C105.9%20L960%2C110.0%20L980%2C114.1%20L1000%2C118.0%20L1020%2C121.3%20L1040%2C123.9%20L1060%2C125.5%20L1080%2C126.0%20L1100%2C125.5%20L1120%2C123.9%20L1140%2C121.3%20L1160%2C118.0%20L1180%2C114.1%20L1200%2C110.0%20L1220%2C105.9%20L1240%2C102.0%20L1260%2C98.7%20L1280%2C96.1%20L1300%2C94.5%20L1320%2C94.0%20L1340%2C94.5%20L1360%2C96.1%20L1380%2C98.7%20L1400%2C102.0%20L1420%2C105.9%20L1440%2C110.0%20L1440%2C200%20Z%22%20fill%3D%22%23cddff2%22/%3E%3C/svg%3E")'></div>
-  <div class="wl w3" style='background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201440%20200%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C200%20L0%2C150.0%20L20%2C153.4%20L40%2C156.4%20L60%2C158.7%20L80%2C159.8%20L100%2C159.8%20L120%2C158.7%20L140%2C156.4%20L160%2C153.4%20L180%2C150.0%20L200%2C146.6%20L220%2C143.6%20L240%2C141.3%20L260%2C140.2%20L280%2C140.2%20L300%2C141.3%20L320%2C143.6%20L340%2C146.6%20L360%2C150.0%20L380%2C153.4%20L400%2C156.4%20L420%2C158.7%20L440%2C159.8%20L460%2C159.8%20L480%2C158.7%20L500%2C156.4%20L520%2C153.4%20L540%2C150.0%20L560%2C146.6%20L580%2C143.6%20L600%2C141.3%20L620%2C140.2%20L640%2C140.2%20L660%2C141.3%20L680%2C143.6%20L700%2C146.6%20L720%2C150.0%20L740%2C153.4%20L760%2C156.4%20L780%2C158.7%20L800%2C159.8%20L820%2C159.8%20L840%2C158.7%20L860%2C156.4%20L880%2C153.4%20L900%2C150.0%20L920%2C146.6%20L940%2C143.6%20L960%2C141.3%20L980%2C140.2%20L1000%2C140.2%20L1020%2C141.3%20L1040%2C143.6%20L1060%2C146.6%20L1080%2C150.0%20L1100%2C153.4%20L1120%2C156.4%20L1140%2C158.7%20L1160%2C159.8%20L1180%2C159.8%20L1200%2C158.7%20L1220%2C156.4%20L1240%2C153.4%20L1260%2C150.0%20L1280%2C146.6%20L1300%2C143.6%20L1320%2C141.3%20L1340%2C140.2%20L1360%2C140.2%20L1380%2C141.3%20L1400%2C143.6%20L1420%2C146.6%20L1440%2C150.0%20L1440%2C200%20Z%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E")'></div>
-</div>
   <div class="container">
     <h1 data-anim="zoom" data-key="首頁標題">歡迎來到 <span class="bat-word"><b>BAT</b><i>LAB</i></span></h1>
     <div class="sub" data-anim="fade-up" data-delay="100" data-key="首頁副標題">Brain and AI Tech Lab｜國立陽明交通大學 電控工程研究所</div>
@@ -833,8 +916,10 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
 <section class="sec" id="contact">
   <div class="container">
     <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜聯絡我們">Contact</span><h2 data-key="標題｜聯絡我們">聯絡我們</h2></div>
-    <div class="contact-boxes" data-render="contact"></div>
+    <div class="contact-wrap">
+    <div class="contact-list" data-render="contact"></div>
     <div class="map" data-anim="fade-up"><iframe loading="lazy" title="工程五館位置" src="https://www.google.com/maps?q=%E5%9C%8B%E7%AB%8B%E9%99%BD%E6%98%8E%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%B8%E5%B7%A5%E7%A8%8B%E4%BA%94%E9%A4%A8&output=embed"></iframe></div>
+    </div>
   </div>
 </section>
 </main>
@@ -1447,6 +1532,7 @@ function setupGallery(rows) {
 }
 
 /* ---------- 成員 ---------- */
+const groupRank = (n = "") => (/博士/.test(n) ? 0 : /在職/.test(n) ? 3 : /碩二|二年級/.test(n) ? 1 : /碩一|一年級/.test(n) ? 2 : 4);
 // 頭像底部的腦波線（幾種不同形狀輪流用）
 const WAVE = [0, 1, 2, 3, 4, 5, 6].map((k) => {
   let d = "M0 30", y = 30, s = 7 + k * 13;
@@ -1461,7 +1547,9 @@ async function renderMembers() {
   const el = document.querySelector('[data-render="members"]');
   const data = (await getData("members")) || {};
   const groups = [
-    ...(data.current || []).map((g) => ({ ...g, kind: "current" })),
+    // 在學成員的順序：博士 → 碩二 → 碩一 → 在職專班 → 其他（同一組內照試算表順序）
+    ...(data.current || []).map((g, i) => ({ ...g, kind: "current", i }))
+      .sort((a, b) => groupRank(a.group) - groupRank(b.group) || a.i - b.i),
     ...(data.alumni || []).map((g) => ({ ...g, kind: "alumni" })),
   ];
   const real = (m) => m.name && m.name !== "姓名待補";
@@ -1580,7 +1668,7 @@ async function renderContact() {
     s.address && ["bi-geo-alt", esc(T("聯絡｜地址標籤", "地址")), esc(s.address)],
     s.phone && ["bi-telephone", esc(T("聯絡｜電話標籤", "電話")), esc(s.phone)],
     s.email && ["bi-envelope", esc(T("聯絡｜Email標籤", "Email")), `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`],
-  ].filter(Boolean).map(([ic, t, v], i) => `<div class="cbox" data-anim="fade-up" data-delay="${i * 100}">${ICON(ic)}<h4>${t}</h4><p>${v}</p></div>`).join("");
+  ].filter(Boolean).map(([ic, t, v], i) => `<div class="crow" data-anim="fade-up" data-delay="${i * 100}"><span class="clabel">${ICON(ic)}${t}</span><div class="cval">${v}</div></div>`).join("");
   watchAnim(boxes);
   const f = document.querySelector('[data-render="footer-contact"]');
   const extra = [
