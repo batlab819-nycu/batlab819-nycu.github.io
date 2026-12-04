@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1TyWveXwjycJ9yLpe0-89QCtxcJJCTGtv";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1189,10 +1189,20 @@ html.cd-lock{overflow:hidden}
 @media (max-width:640px){.wv{--rowh:64px}.wv-bar{padding:5px 5px 4px}.wv-day.today::after{display:none}}
 @media (max-width:640px){.wv-bar{position:absolute;min-height:0;height:calc(var(--h) - 4px);top:calc(var(--t) + 2px)}}
 @media (max-width:640px){.wv-bar small{display:none}.wv-bar b{font-size:12px;letter-spacing:0}}
-
+/* v16.1 課表格線：改用整數像素間距，每條線一樣淡（之前用百分比，有的線落在半像素上會變深）；時間標籤拿掉底色 */
 .wv-body{background:repeating-linear-gradient(180deg,#eef1f5 0 1px,transparent 1px var(--rowh));background-position:var(--tw) 0;background-size:calc(100% - var(--tw)) 100%;background-repeat:no-repeat}
 .wv-times span{background:none}
-   
+/* v16.2 橫線改成一條條真的線（邊框），瀏覽器會對齊到螢幕像素，在 125%、150% 縮放下每條也一樣細一樣淡；
+   課程方塊改成不透明底色，線不會從方塊裡透出來 */
+.wv-body{background:none!important}
+.wv-lines{position:absolute;left:var(--tw);right:0;top:0;bottom:0;pointer-events:none}
+.wv-lines i{position:absolute;left:0;right:0;height:0;border-top:1px solid #eef1f5}
+.wv-col{z-index:1}
+.wv-bar{background:color-mix(in srgb,var(--cc) 6%,#fff)}
+.wv-bar:hover,.wv-bar.hl{background:color-mix(in srgb,var(--cc) 11%,#fff)}
+.wv-bar.sel{background:color-mix(in srgb,var(--cc) 14%,#fff)}
+.wv-times span{background:none}
+
 </style>
 </head>
 <body>
@@ -2948,6 +2958,7 @@ function renderTimetable(C, slots) {
     <div class="wv" style="--hours:${(t1 - t0) / 60};--days:${nDays}">
       <div class="wv-head"><div></div>${days.map(({ day }, d) => `<div class="wv-day" data-d="${d}">週${day[1]}</div>`).join("")}</div>
       <div class="wv-body">
+        <div class="wv-lines">${ticks.map((m) => `<i style="top:${pct(m)}%"></i>`).join("")}</div>
         <div class="wv-times">${ticks.map((m) => `<span style="top:${pct(m)}%">${hh(m)}</span>`).join("")}</div>
         ${cols}
       </div>
@@ -2955,7 +2966,7 @@ function renderTimetable(C, slots) {
     ${rest.length ? `<div class="tt-rest"><span>${esc(T("課程｜其他課程", "其他課程"))}</span>${rest.map((c) => `<button class="wk-chip tt-c" data-c="${c}" style="--cc:${CC[c % CC.length][1]}">${esc(C[c]["課程名稱"])}</button>`).join("")}</div>` : ""}`;
   box.hidden = false;
   document.getElementById("courses").classList.add("has-tt");
-  box.addEventListener("click", (e) => { const b = e.target.closest(".tt-c"); if (b) openCourse(C, slots, Number(b.dataset.c), b); });
+  box.addEventListener("click", (e) => { const b = e.target.closest(".tt-c"); if (b) openCourse(C, slots, Number(b.dataset.c), e.detail === 0 ? b : null); });   // 用滑鼠點的，關掉側欄後不把焦點框留在課程上
   // 同一門課的所有時段一起亮
   box.querySelectorAll(".tt-c").forEach((el) => {
     el.addEventListener("mouseenter", () => { box.classList.add("focus"); box.querySelectorAll(`.tt-c[data-c="${el.dataset.c}"]`).forEach((x) => x.classList.add("hl")); });
