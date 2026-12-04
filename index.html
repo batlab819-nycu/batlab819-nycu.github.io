@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -805,6 +805,14 @@ section.sec { padding: 120px 0; }
 .faq, .news, .pubs { margin-left: 0 !important; margin-right: auto !important; }
 .news-date { width: 88px; white-space: nowrap; }
 .advisor .photo::before, .photo::before { display: none !important; }
+
+/* v7.1 窄內容置中、標題對齊內容欄；照片不加濾鏡 */
+.faq,.news{margin-left:auto!important;margin-right:auto!important;max-width:860px}
+.pubs{margin-left:auto!important;margin-right:auto!important;max-width:1000px}
+section.sec:has(.news) .sec-head,section.sec:has(.faq) .sec-head{max-width:860px;margin-left:auto;margin-right:auto}
+section.sec:has(.pubs) .sec-head{max-width:1000px;margin-left:auto;margin-right:auto}
+.member .pic img,.member:hover .pic img{filter:none!important}
+.pub-y small{display:none!important}
 
 </style>
 </head>
