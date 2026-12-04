@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1JxKYCCwqRB0tSy-630AaBn2b2uWGnTmN";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -502,6 +502,105 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
 .faq-item.folder > .ans > .sub { padding-left: 24px; padding-right: 18px; }
 .faq-item.folder > button::before { content: ""; width: 4px; height: 20px; border-radius: 2px; background: linear-gradient(var(--primary), #6aa6d6); flex: none; }
 
+/* =================================================================
+   v3 簡約：拿掉所有膠囊和前面的短槓；按鈕、標籤統一用同一個藍色
+   ================================================================= */
+/* 關於我們：成立資訊改成一般文字 */
+.lab-since { display: block; padding: 0; background: none; border-radius: 0; margin: 10px 0 18px; color: var(--primary); font-size: 15px; font-weight: 500; }
+
+/* 沿革時間軸 */
+.history-title::before { display: none; }
+.now-tag { display: block; padding: 0; background: none; border-radius: 0; color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .12em; margin-bottom: 2px; }
+.hist-units li::before { display: none; }
+.hist-units li { padding: 2px 0; }
+
+/* 分頁按鈕（教授）與篩選按鈕（成員）：同一種樣式 — 文字＋底線，選中時藍字藍線 */
+.tabs[data-tabs], .center-tabs { display: flex; gap: 28px; padding: 0; background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+.center-tabs { justify-content: center; border-bottom: 0; gap: 36px; margin-bottom: 40px; }
+.tabs[data-tabs] button, .center-tabs button { position: relative; background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0; padding: 10px 0 12px;
+  font-size: 15px; font-weight: 500; color: var(--sub); letter-spacing: .02em; transition: color .2s; }
+.tabs[data-tabs] button::after, .center-tabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); transform: scaleX(0); transition: transform .25s ease; }
+.tabs[data-tabs] button:hover, .center-tabs button:hover { color: var(--dark); }
+.tabs[data-tabs] button.active, .center-tabs button.active { color: var(--primary); background: none; box-shadow: none; font-weight: 600; }
+.tabs[data-tabs] button.active::after, .center-tabs button.active::after { transform: scaleX(1); }
+@media (max-width: 560px) { .tabs[data-tabs] { gap: 18px; overflow-x: auto; flex-wrap: nowrap; } .tabs[data-tabs] button { white-space: nowrap; font-size: 14px; } }
+
+/* 教授：小標、獎項、年表 */
+.pane-h { font-size: 13px; font-weight: 600; letter-spacing: .1em; color: var(--sub); margin: 6px 0 6px; }
+.awards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; margin-bottom: 34px; }
+.award { gap: 12px; align-items: flex-start; padding: 14px 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; transform: none; font-size: 15px; color: var(--ink); }
+.award:hover { border-color: var(--line); box-shadow: none; transform: none; }
+.aw-ic { width: auto; height: auto; margin-top: 3px; background: none; border: 0; box-shadow: none; color: var(--primary); }
+.aw-ic .bi, .aw-ic svg { width: 15px; height: 15px; }
+.tl { padding-left: 0; }
+.tl::before, .tl li::before { display: none; }
+.tl li { grid-template-columns: 120px 1fr; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.tl .y { background: none; border-radius: 0; padding: 0; line-height: inherit; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .tl li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* 成員：淡色底＋名字，不用漸層和點點 */
+.member { border-radius: 12px; border: 1px solid var(--line); box-shadow: none; }
+.member:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(38, 53, 68, .08); }
+.member .pic { aspect-ratio: 1 / 1; background: #eef3f8; }
+.avatar { background: #eef3f8; color: var(--primary); }
+.avatar::before { display: none; }
+.avatar b { font-size: clamp(26px, 2.8vw, 34px); font-weight: 600; letter-spacing: .18em; text-indent: .18em; text-shadow: none; }
+.av-wave { bottom: 16%; height: 18%; }
+.av-wave path { stroke: rgba(17, 114, 183, .22); stroke-width: 1.1; }
+.member.alumni .avatar { color: #5d6f82; }
+.member.alumni .av-wave path { stroke: rgba(93, 111, 130, .22); }
+.member .info { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.member h4 { font-size: 16px; font-weight: 600; }
+.member .info .grade { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; letter-spacing: .04em; color: var(--sub); }
+.member .info .grade::before { display: none; }
+
+/* 常見問題資料夾：不要前面的直線和題數膠囊 */
+.faq-item.folder > button::before { display: none; }
+.cnt { background: none; border-radius: 0; padding: 0; font-size: 13px; font-weight: 400; color: var(--sub); }
+
+/* =================================================================
+   v4：年份列表恢復時間軸（圓點＋年份標籤）；獎項改成單欄；沿革圓點改成藍色系
+   ================================================================= */
+.tl { position: relative; padding-left: 22px; }
+.tl::before { display: block; content: ""; position: absolute; left: 5px; top: 16px; bottom: 16px; width: 1px; background: linear-gradient(var(--primary), rgba(17, 114, 183, .15)); }
+.tl li { grid-template-columns: 128px 1fr; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.tl li::before { display: block; content: ""; position: absolute; left: -21px; top: 20px; width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid var(--primary); transition: background .2s; }
+.tl li:hover::before { background: var(--primary); }
+.tl .y { justify-self: start; font-size: 13px; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 0 10px; line-height: 1.9; }
+@media (max-width: 560px) { .tl li { grid-template-columns: 1fr; gap: 4px; } }
+
+.awards { grid-template-columns: 1fr; gap: 0; margin-bottom: 34px; }
+.award { align-items: center; padding: 11px 0; }
+.aw-ic { margin-top: 0; }
+
+.history::before { background: linear-gradient(180deg, rgba(17, 114, 183, 0) 0%, rgba(17, 114, 183, .45) 22%, var(--primary) 42%, rgba(17, 114, 183, .18) 100%); }
+.hist::before { border: 2px solid #9db9d3; background: #fff; width: 14px; height: 14px; left: -29px; top: 32px; transition: border-color .25s, background .25s; }
+.hist:hover::before { border-color: var(--primary); }
+.hist.now::before { background: var(--primary); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--primary), 0 0 0 8px rgba(17, 114, 183, .12); animation: nowPulse2 2.6s ease-in-out infinite; left: -31px; top: 30px; width: 18px; height: 18px; }
+@keyframes nowPulse2 { 50% { box-shadow: 0 0 0 1.5px var(--primary), 0 0 0 13px rgba(17, 114, 183, 0); } }
+@media (prefers-reduced-motion: reduce) { .hist.now::before { animation: none; } }
+.lab-en { margin-bottom: 18px; }
+.faq-item.folder > button { font-weight: 500; }
+
+/* 博士：金色名字，滑過時一圈流動的金邊；在職專班：青綠色 */
+@property --gold-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.member { position: relative; }
+.member.phd .avatar { color: #9a7424; background: #f7f2e6; }
+.member.phd .pic { background: #f7f2e6; }
+.member.phd .av-wave path { stroke: rgba(176, 131, 42, .3); }
+.member.phd .info .grade { color: #9a7424; }
+.member.phd::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--gold-a), #f3dc9a, #b8862b, #fff4cc, #c99a3b, #8f6a1f, #f3dc9a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s ease; animation: goldSpin 3.2s linear infinite; }
+.member.phd:hover::after, .member.phd:focus-within::after { opacity: 1; }
+.member.phd:hover { border-color: transparent; box-shadow: 0 14px 34px rgba(176, 131, 42, .22), 0 0 0 4px rgba(214, 178, 92, .12); }
+@keyframes goldSpin { to { --gold-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .member.phd::after { animation: none; } }
+.member.pro .avatar, .member.pro .pic { color: #1f7a72; background: #ecf6f4; }
+.member.pro .av-wave path { stroke: rgba(31, 122, 114, .25); }
+.member.pro .info .grade { color: #1f7a72; }
+
 </style>
 </head>
 <body>
@@ -570,7 +669,6 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
       <div data-anim="right">
         <h3 class="lab-name" data-key="實驗室名稱">腦與AI科技實驗室</h3>
         <div class="lab-en" data-key="英文名稱">Brain &amp; AI Tech Lab (BATLAB)</div>
-        <div class="lab-since" data-key="成立">國立陽明交通大學 電控所（2023/08 至今）</div>
         <div class="lab-intro" id="aboutBody">
           <p>腦與人工智慧科技實驗室 (Brain &amp; AI Tech Lab) 之研究方向聚焦在腦科技與AI之結合，開發以腦波訊號為主題的先進智慧醫療輔助診斷解決方案，解決當前臨床痛點。</p>
           <p>本實驗室與台灣多家醫學中心醫師團隊、國外大學神經科學專家教授、產業專家共同組成跨領域研究團隊，以技術落地與學術攻頂為研究目標，提升研究能力。</p>
@@ -579,11 +677,10 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
       </div>
     </div>
 
-    <h3 class="history-title" data-anim="fade-up"><span data-key="標題｜實驗室前身">實驗室前身</span></h3>
+    <h3 class="history-title" data-anim="fade-up"><span data-key="標題｜實驗室前身">實驗室沿革</span></h3>
     <div class="history" id="historyList">
       <div class="hist now" data-anim="fade-up">
         <div class="hist-text">
-          <span class="now-tag" data-key="前身｜現在標示">現在</span>
           <h4 data-key="實驗室名稱">腦與AI科技實驗室</h4>
           <div class="hist-en" data-key="英文名稱">Brain &amp; AI Tech Lab (BATLAB)</div>
           <ul class="hist-units"><li data-key="成立">國立陽明交通大學 電控所（2023/08 至今）</li></ul>
@@ -721,7 +818,7 @@ section.sec.soft::after { left: 50%; right: -4%; top: auto; bottom: 46px; backgr
         <div class="ans"><div>電機、電控、機械、資工、生醫工程等背景都可以。對腦波、訊號處理或機器學習有興趣最重要；會 Python 或 MATLAB 上手會比較快，不會也可以進來再學。</div></div></div>
       <div class="faq-item" data-anim="fade-up" data-delay="100"><button>加入後會做哪些事？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
         <div class="ans"><div>設計腦波實驗並收案、做訊號前處理與特徵擷取、訓練和評估模型，以及讀論文、寫論文與投稿。</div></div></div>
-      <div class="faq-item folder" data-anim="fade-up" data-delay="150"><button>其他須知<em class="cnt">2 題</em><i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+      <div class="faq-item folder" data-anim="fade-up" data-delay="150"><button>其他須知<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
         <div class="ans"><div class="sub">
           <div class="faq-item"><button>實驗室在哪裡？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button><div class="ans"><div>工程五館 819 室。</div></div></div>
           <div class="faq-item"><button>教授的研究室在哪裡？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button><div class="ans"><div>EE737。</div></div></div>
@@ -1190,9 +1287,8 @@ async function applySheetContent() {
     // 最上面固定一張「現在」的卡片（文字取自基本資料：實驗室名稱、英文名稱、成立），時間軸從這裡往下接到各個前身
     const nowLogo = document.querySelector("#historyList .now-logo")?.getAttribute("src") || "";
     const nowCard = `<div class="hist now" data-anim="fade-up">
-        <div class="hist-text">${T("前身｜現在標示", "現在") ? `<span class="now-tag">${esc(T("前身｜現在標示", "現在"))}</span>` : ""}
-        <h4>${esc(T("實驗室名稱", "腦與AI科技實驗室"))}</h4>${T("英文名稱", "") ? `<div class="hist-en">${esc(T("英文名稱", ""))}</div>` : ""}
-        ${T("成立", "") ? `<ul class="hist-units"><li>${esc(T("成立", ""))}</li></ul>` : ""}</div>
+        <div class="hist-text"><h4>${esc(T("實驗室名稱", "腦與AI科技實驗室"))}</h4>${T("英文名稱", "") ? `<div class="hist-en">${esc(T("英文名稱", ""))}</div>` : ""}
+        ${T("成立", "") ? `<ul class="hist-units">${paras(T("成立", "")).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
         ${nowLogo ? `<img class="hist-logo now-logo" src="${esc(nowLogo)}" alt="">` : ""}
       </div>`;
     document.getElementById("historyList").innerHTML = nowCard + H.map((r, i) => {
@@ -1286,11 +1382,10 @@ async function applySheetContent() {
       if (!b) blocks.push((b = { folder: f, items: [] }));
       b.items.push(r);
     });
-    const cnt = T("常見問題｜題數", "{n} 題");
     document.getElementById("faqList").innerHTML = blocks.map((b, i) => {
       const d = `data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}"`;
       if (b.q) return one(b.q, i === 0).replace('<div class="faq-item', `<div ${d} class="faq-item`);
-      return `<div class="faq-item folder" ${d}><button>${esc(b.folder)}${cnt ? `<em class="cnt">${esc(cnt.replaceAll("{n}", b.items.length))}</em>` : ""}${ICON("bi-chevron-down")}</button>
+      return `<div class="faq-item folder" ${d}><button>${esc(b.folder)}${ICON("bi-chevron-down")}</button>
         <div class="ans"><div class="sub">${b.items.map((r) => one(r, false)).join("")}</div></div></div>`;
     }).join("");
     if (!Q.length) hideSection("faq");
@@ -1409,7 +1504,9 @@ async function renderMembers() {
       ].join("");
       const done = T("成員｜已畢業標示", "已畢業");
       const sub = g.kind === "alumni" ? `${esc(g.group)}${done ? `・${esc(done)}` : ""}` : esc(g.group);
-      const tone = g.kind === "alumni" ? "alumni" : `t${Math.min(ci - 1, 3)}`;
+      // 分組名稱有「博士」→ 金色（滑過有金邊）；有「在職」→ 在職專班的配色
+      const gn = g.group || "";
+      const tone = (g.kind === "alumni" ? "alumni" : `t${Math.min(ci - 1, 3)}`) + (/博士/.test(gn) ? " phd" : /在職/.test(gn) ? " pro" : "");
       return `<div class="member ${tone}" data-group="${key}" data-kind="${g.kind}">
         <div class="pic">${pic}${detail ? `<div class="over">${detail}</div>` : ""}</div>
         <div class="info"><h4>${esc(m.name)}</h4><span class="grade">${sub}</span></div>
