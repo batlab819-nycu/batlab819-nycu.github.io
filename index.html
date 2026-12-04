@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -981,25 +981,24 @@ section.sec:has(.news) .sec-head{max-width:1000px}
 @keyframes tlDot{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes tlPulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(2.1);opacity:0}}
 
-/* 最新消息時間軸：日期與內容之間一條線，每則一個圓點；捲到時線段長出、圓點彈出，最新一則的圓點會脈動 */
-.news-item{position:relative}
-.news .nt-dot{position:absolute;left:168px;top:38px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--bg-soft,#f5f7fa);border:2px solid var(--primary);z-index:2;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1) .15s}
-.news .nt-seg{position:absolute;left:168px;top:43px;bottom:-43px;width:1px;margin-left:-.5px;background:linear-gradient(var(--primary),rgba(17,103,168,.25));z-index:1;transform:scaleY(0);transform-origin:top;transition:transform .9s cubic-bezier(.3,.7,.2,1) .3s}
-.news .news-item:last-child .nt-seg{display:none}
-.news .news-item.in .nt-dot{transform:scale(1)}
-.news .news-item.in .nt-seg{transform:scaleY(1)}
-.news .news-item.latest .nt-dot{background:var(--primary)}
-.news .news-item.latest .nt-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--primary);opacity:0;animation:tlPulse 2.2s ease-out infinite 1.2s}
-.news .news-item.has-link:hover .nt-dot{background:var(--primary)}
-.news-item,.news-item:hover{grid-template-columns:150px 1fr!important;gap:36px!important}
-@media (max-width:640px){
-  .news-item,.news-item:hover{grid-template-columns:1fr!important;gap:6px!important;padding-left:26px!important}
-  .news .nt-dot{left:6px;top:28px}.news .nt-seg{left:6px;top:33px;bottom:-33px}
-}
 @media (prefers-reduced-motion:reduce){
-  .pane.active .tl::before,.pane.active .tl li,.pane.active .tl li::before,.tl li.now::after,.news .news-item.latest .nt-dot::after{animation:none}
-  .news .nt-dot,.news .nt-seg{transform:none;transition:none}
+  .pane.active .tl::before,.pane.active .tl li,.pane.active .tl li::before,.tl li.now::after{animation:none}
 }
+
+/* v12.1 最新消息：滑鼠移過去時整列淡淡亮起、標題變藍、內容微微右移 */
+.news-item{position:relative;isolation:isolate}
+.news-item::after{content:""!important;display:block!important;position:absolute;inset:0 -24px;z-index:-1;border-radius:12px;
+  background:linear-gradient(90deg,rgba(17,103,168,.07),rgba(17,103,168,.02) 70%,transparent);opacity:0;transition:opacity .3s ease}
+.news-item:hover::after{opacity:1}
+.news-item .news-body,.news-item .news-date{transition:transform .3s ease,color .3s ease}
+.news-item:hover .news-body{transform:translateX(6px)}
+.news-item:hover .news-body h4,.news-item:hover .news-body h4 a{color:var(--primary)}
+.news-item:hover .news-date{color:var(--dark)}
+@media (max-width:640px){.news-item::after{inset:0 -12px}}
+@media (prefers-reduced-motion:reduce){.news-item:hover .news-body{transform:none}}
+
+/* v12.2 拿掉每個標題上方的短藍線 */
+.sec-head h2::before{display:none!important}
 
 </style>
 </head>
@@ -1966,8 +1965,7 @@ async function renderNews() {
     const p = dateParts(n.date);
     const url = safeUrl(n.link);
     const dt = [p.y, p.m && String(p.m).padStart(2, "0"), p.d && String(p.d).padStart(2, "0")].filter(Boolean).join(".");
-    return `<div class="news-item${url ? " has-link" : ""}${i === 0 ? " latest" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 120}">
-      <i class="nt-dot" aria-hidden="true"></i><i class="nt-seg" aria-hidden="true"></i>
+    return `<div class="news-item${url ? " has-link" : ""}" data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}">
       <time class="news-date">${esc(dt)}</time>
       <div class="news-body">
         ${n.tag ? `<span class="news-tag">${esc(n.tag)}</span>` : ""}
