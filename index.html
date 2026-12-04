@@ -704,6 +704,31 @@ section.sec::after { opacity: .65; }
 @media (max-width: 560px) { .tl-plain li { grid-template-columns: 1fr; gap: 4px; } }
 .tl-plain { padding-left: 22px; }
 
+/* 成員卡片滑過的流動邊框：已畢業＝金色、在學＝藍色（博士仍然是金色） */
+.member.alumni::after,
+.member:not(.alumni)::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px;
+  pointer-events: none; z-index: 3;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity .35s ease; animation: goldSpin 3.2s linear infinite;
+}
+
+/* 已畢業：金色 */
+.member.alumni::after {
+  background: conic-gradient(from var(--gold-a), #f3dc9a, #b8862b, #fff4cc, #c99a3b, #8f6a1f, #f3dc9a);
+}
+.member.alumni:hover { border-color: transparent; box-shadow: 0 14px 34px rgba(176, 131, 42, .22), 0 0 0 4px rgba(214, 178, 92, .12); }
+
+/* 在學（博士除外）：藍色 */
+.member:not(.alumni):not(.phd)::after {
+  background: conic-gradient(from var(--gold-a), #9fd0f5, #1167a8, #e3f2ff, #3b98d6, #0b4f82, #9fd0f5);
+}
+.member:not(.alumni):not(.phd):hover { border-color: transparent; box-shadow: 0 14px 34px rgba(17, 103, 168, .20), 0 0 0 4px rgba(59, 152, 214, .12); }
+
+/* 滑過才出現 */
+.member:hover::after { opacity: 1; }
 </style>
 </head>
 <body>
