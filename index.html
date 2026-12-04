@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1Vu6dSfi-y-dHjRQuW5lLQe0NUA2_lMZj";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -689,6 +689,14 @@ section.sec::after { opacity: .65; }
 .contact-wrap .map { margin: 0; min-height: 340px; border-radius: 14px; border: 1px solid var(--line); box-shadow: none; }
 .contact-wrap .map iframe { height: 100%; min-height: 340px; filter: grayscale(.4) contrast(1.03); }
 
+.pane .tl + .pane-h { margin-top: 30px; }
+.tabs button:focus:not(:focus-visible), .tabs[data-tabs] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.tabs[data-tabs] button:focus-visible { outline: 2px solid rgba(17, 103, 168, .35); outline-offset: 4px; border-radius: 4px; }
+.chips { grid-template-columns: 1fr; gap: 0; }
+.chips span { border-bottom-style: solid; border-bottom-color: #edf0f4; padding: 10px 0 10px 20px; }
+.chips span::before { top: 21px; width: 6px; height: 6px; }
+.tabs[data-tabs] button:focus, .tabs[data-tabs] button:focus-visible, .center-tabs button:focus, .center-tabs button:focus-visible { outline: none !important; box-shadow: none !important; }
+
 </style>
 </head>
 <body>
@@ -802,15 +810,13 @@ section.sec::after { opacity: .65; }
         <div class="tabs" data-tabs="pi">
           <button class="active" data-pane="pi-4" data-key="教授分頁｜榮譽與服務">榮譽與服務</button>
           <button data-pane="pi-1" data-key="教授分頁｜研究專長">研究專長</button>
-          <button data-pane="pi-2" data-key="教授分頁｜學歷">學歷</button>
-          <button data-pane="pi-3" data-key="教授分頁｜經歷">經歷</button>
+          <button data-pane="pi-3" data-key="教授分頁｜經歷">經歷與學歷</button>
           <button data-pane="pi-5" data-key="教授分頁｜聯絡方式">聯絡方式</button>
         </div>
         <div class="pane" id="pi-1"><div class="chips">
           <span>神經生理信號處理與分析（腦電、肌電）</span><span>腦機介面</span><span>腦疾病腦波輔助診斷（失智症、憂鬱症）</span><span>機器學習</span><span>醫療機電整合</span><span>智慧醫療器材開發與產品化</span><span>智慧型系統診斷</span><span>自動化影像檢測</span>
         </div></div>
-        <div class="pane" id="pi-2"><ul class="tl"><li><span class="y">博士</span><span>國立臺灣大學 機械工程學系</span></li><li><span class="y">碩士</span><span>國立臺灣大學</span></li><li><span class="y">學士</span><span>國立成功大學</span></li></ul></div>
-        <div class="pane" id="pi-3"><ul class="tl"><li><span class="y">2023.08 至今</span><span>國立陽明交通大學 電控所 教授</span></li><li><span class="y">2020.08–2023.07</span><span>國立臺灣科技大學 機械系 教授</span></li><li><span class="y">2019.02–2020.07</span><span>國立臺北科技大學 機械系 教授</span></li><li><span class="y">2017.03–2020.07</span><span>國立臺北科技大學 副研發長</span></li><li><span class="y">2015.02–2019.01</span><span>國立臺北科技大學 機械系 副教授</span></li><li><span class="y">2003.08–2015.01</span><span>中原大學 機械系 助理教授、副教授</span></li><li><span class="y">1996.10–1997.07</span><span>國立臺灣大學 造船及海洋工程系 助教</span></li></ul></div>
+        <div class="pane" id="pi-3"><h5 class="pane-h" data-key="教授｜經歷小標">經歷</h5><ul class="tl"><li><span class="y">2023.08 至今</span><span>國立陽明交通大學 電控所 教授</span></li><li><span class="y">2020.08–2023.07</span><span>國立臺灣科技大學 機械系 教授</span></li><li><span class="y">2019.02–2020.07</span><span>國立臺北科技大學 機械系 教授</span></li><li><span class="y">2017.03–2020.07</span><span>國立臺北科技大學 副研發長</span></li><li><span class="y">2015.02–2019.01</span><span>國立臺北科技大學 機械系 副教授</span></li><li><span class="y">2003.08–2015.01</span><span>中原大學 機械系 助理教授、副教授</span></li><li><span class="y">1996.10–1997.07</span><span>國立臺灣大學 造船及海洋工程系 助教</span></li></ul><h5 class="pane-h" data-key="教授｜學歷小標">學歷</h5><ul class="tl"><li><span class="y">博士</span><span>國立臺灣大學 機械工程學系</span></li><li><span class="y">碩士</span><span>國立臺灣大學</span></li><li><span class="y">學士</span><span>國立成功大學</span></li></ul></div>
         <div class="pane active" id="pi-4"><h5 class="pane-h" data-key="教授｜榮譽小標">獲獎榮譽</h5><div class="awards"><div class="award"><span class="aw-ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-trophy"/></svg></i></span><span>國科會未來科技獎</span></div><div class="award"><span class="aw-ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-trophy"/></svg></i></span><span>國家新創獎</span></div><div class="award"><span class="aw-ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-trophy"/></svg></i></span><span>科技部創新創業激勵計畫（FITI）創業傑出獎</span></div><div class="award"><span class="aw-ic"><i class="bi"><svg aria-hidden="true"><use href="#bi-trophy"/></svg></i></span><span>宏智生醫腦波輔助憂鬱症診斷技術，2024 年國家生技獎</span></div></div><h5 class="pane-h" data-key="教授｜服務小標">學術與產業服務</h5><ul class="tl"><li><span class="y">2019 至今</span><span>宏智生醫 創辦人</span></li><li><span class="y">2025</span><span>IEEE Sensors Journal, Associate Editor</span></li><li><span class="y">2013 至今</span><span>IEEE SMC TC on Medical Mechatronics, Co-chair</span></li><li><span class="y">2012 至今</span><span>Journal of Neuroscience and Neuroengineering, Associate Editor</span></li><li><span class="y">訪問學者</span><span>早稻田大學（2014）、中國科學院（2011）、美國辛辛那提大學（2007）</span></li></ul></div>
         <div class="pane" id="pi-5"><dl class="kv">
           <dt>研究室</dt><dd>EE737</dd>
@@ -1409,10 +1415,13 @@ async function applySheetContent() {
     };
     const skills = by("研究專長").filter((r) => r["內容"]);
     fill("pi-1", skills.length ? `<div class="chips">${skills.map((r) => `<span>${esc(r["內容"])}</span>`).join("")}</div>` : "");
-    [["學歷", "pi-2"], ["經歷", "pi-3"]].forEach(([c, pane]) => {
-      const rows = by(c).filter((r) => r["內容"]);
-      fill(pane, rows.length ? `<ul class="tl">${lis(rows)}</ul>` : "");
-    });
+    // 經歷與學歷放在同一個分頁：上面經歷、下面學歷，各有小標
+    {
+      const exp = by("經歷").filter((r) => r["內容"]), edu = by("學歷").filter((r) => r["內容"]);
+      const h = (k, d) => (T(k, d) ? `<h5 class="pane-h">${esc(T(k, d))}</h5>` : "");
+      fill("pi-3", (exp.length ? h("教授｜經歷小標", "經歷") + `<ul class="tl">${lis(exp)}</ul>` : "")
+        + (edu.length ? h("教授｜學歷小標", "學歷") + `<ul class="tl">${lis(edu)}</ul>` : ""));
+    }
     // 榮譽與服務：「項目」填「榮譽」的做成獎項卡片，其他（年份）做成時間軸
     {
       const rows = by("榮譽與服務").filter((r) => r["內容"]);
