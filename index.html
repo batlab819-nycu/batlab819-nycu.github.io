@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1aOw_miESPWvAmp8FfcY6tnQznTUXbzb_";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1960,6 +1960,15 @@ async function applySheetContent() {
   // 課程：課程名稱 / 簡介 / 詳細內容 / 連結；分頁清空 → 整個「課程」區塊隱藏
   if (courses) {
     const C = courses.filter((r) => r["課程名稱"]);
+    // 試算表還沒加「類別／開課單位／上課時間」這三欄時，先用網頁內建的資料（依課程名稱對應），課表才不會不見；
+    // 試算表一加上這幾欄，就完全以試算表為準
+    if (C.length && !("上課時間" in C[0])) {
+      const built = {};
+      document.querySelectorAll("#courseList .course[data-time]").forEach((el) => {
+        built[el.querySelector("h3")?.textContent.trim()] = { "上課時間": el.dataset.time || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "" };
+      });
+      C.forEach((r) => { const b = built[String(r["課程名稱"]).trim()]; if (b) for (const k in b) if (!(k in r)) r[k] = b[k]; });
+    }
     const slots = C.map((r) => parseSlots(r["上課時間"]));
     document.getElementById("courseList").innerHTML = C.map((r, i) => {
       const more = paras(r["詳細內容"]);
@@ -2537,11 +2546,11 @@ function brainField(canvas) {
 
     // 大腦後方淡淡的藍色光暈
     const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 1.7);
-    halo.addColorStop(0, `rgba(${BLUE},.10)`); halo.addColorStop(1, `rgba(${BLUE},0)`);
+    halo.addColorStop(0, `rgba(${BLUE},.16)`); halo.addColorStop(1, `rgba(${BLUE},0)`);
     ctx.fillStyle = halo; ctx.fillRect(cx - scale * 1.7, cy - scale * 1.7, scale * 3.4, scale * 3.4);
 
     // 網格人頭（背面）：轉到後面的網格很淡，先畫，讓大腦在它前面
-    ctx.lineWidth = 0.7; ctx.strokeStyle = "#466c93"; ctx.globalAlpha = 0.03;
+    ctx.lineWidth = 0.7; ctx.strokeStyle = "#466c93"; ctx.globalAlpha = 0.015;
     ctx.beginPath();
     for (let s2 = 0; s2 < SN; s2++) {
       const a = segs[s2 * 2], b = segs[s2 * 2 + 1];
@@ -2585,7 +2594,7 @@ function brainField(canvas) {
         if ((P[i * 3 + 2] + P[j * 3 + 2] < 0) !== (pass === 1)) continue;
         ctx.moveTo(P[i * 3], P[i * 3 + 1]); ctx.lineTo(P[j * 3], P[j * 3 + 1]);
       }
-      ctx.strokeStyle = `rgba(${BLUE},${pass ? 0.18 : 0.06})`; ctx.stroke();
+      ctx.strokeStyle = `rgba(${BLUE},${pass ? 0.3 : 0.1})`; ctx.stroke();
     }
     ctx.lineWidth = 1;
     const buckets = [[], [], [], []];   // 依亮度分 4 組一次畫完，比較省效能
@@ -2603,8 +2612,8 @@ function brainField(canvas) {
     // 神經元：圓形柔光點，越前面越大越亮；放電中的神經元外圍有粉紅光暈
     for (let i = 0; i < N; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], depth = (1.4 - P[i * 3 + 2]) / 2.8;
-      const r = 2.2 + depth * 3;
-      ctx.globalAlpha = 0.25 + depth * 0.6;
+      const r = 2.6 + depth * 3.4;
+      ctx.globalAlpha = 0.45 + depth * 0.55;
       ctx.drawImage(DOT, x - r / 2, y - r / 2, r, r);
       const a = act[i];
       if (a > 0.03) {
@@ -2648,7 +2657,7 @@ function brainField(canvas) {
     ctx.fillStyle = "#5f86b0";
     qb.forEach((bk, lv) => {
       if (!bk.length) return;
-      ctx.globalAlpha = 0.006 + lv * 0.014;
+      ctx.globalAlpha = 0.004 + lv * 0.008;
       ctx.beginPath();
       for (const q of bk) { const [a, b, c, d] = [quads[q * 4], quads[q * 4 + 1], quads[q * 4 + 2], quads[q * 4 + 3]];
         ctx.moveTo(MP[a * 3], MP[a * 3 + 1]); ctx.lineTo(MP[b * 3], MP[b * 3 + 1]); ctx.lineTo(MP[c * 3], MP[c * 3 + 1]); ctx.lineTo(MP[d * 3], MP[d * 3 + 1]); ctx.closePath(); }
@@ -2664,7 +2673,7 @@ function brainField(canvas) {
     ctx.lineWidth = 0.7; ctx.strokeStyle = "#3d6288";
     lb.forEach((bk, lv) => {
       if (!bk.length) return;
-      ctx.globalAlpha = 0.025 + lv * 0.03;
+      ctx.globalAlpha = 0.015 + lv * 0.018;
       ctx.beginPath();
       for (let k = 0; k < bk.length; k += 2) { ctx.moveTo(MP[bk[k] * 3], MP[bk[k] * 3 + 1]); ctx.lineTo(MP[bk[k + 1] * 3], MP[bk[k + 1] * 3 + 1]); }
       ctx.stroke();
