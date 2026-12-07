@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1XFmsWhbXbRSj2I3yBTifbs01hNsRffWF";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
@@ -3537,7 +3537,7 @@ function openCourse(C, slots, c, from) {
     <header class="cd-top">${unit ? `<span class="cd-unit">${unit}</span>` : ""}<h3 id="cdTitle">${esc(r["課程名稱"])}</h3>
       ${when ? `<div class="cd-when"><i class="bi"><svg aria-hidden="true"><use href="#bi-clock"/></svg></i>${esc(when)}</div>` : ""}</header>
     ${r["簡介"] ? `<p class="cd-intro">${esc(r["簡介"])}</p>` : ""}
-    ${units.length ? `<section class="cd-sec"><h4 class="cd-h">${esc(T("課程｜內容小標", "課程內容"))}${wsum ? `<small>共 ${wsum} 週</small>` : ""}</h4><ol class="cu-list">${unitHtml}</ol></section>` : ""}
+    ${units.length ? `<section class="cd-sec"><h4 class="cd-h">${esc(T("課程｜內容小標", "課程內容"))}</h4><ol class="cu-list">${unitHtml}</ol></section>` : ""}
     ${infos.length ? `<section class="cd-sec"><h4 class="cd-h">${esc(T("課程｜資訊小標", "修課資訊"))}</h4><dl class="ci">${infoHtml}</dl></section>` : ""}
     ${link ? `<a class="cd-link" href="${esc(link)}" target="_blank" rel="noopener">${esc(T("課程｜連結文字", "課程網頁"))}<i class="bi"><svg aria-hidden="true"><use href="#bi-arrow-up-right"/></svg></i></a>` : ""}`;
   dw.querySelector(".cd-panel").scrollTop = 0;
