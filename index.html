@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "19GLlbBtb3GbVKImtQjkIMTjpU9Yk00fc";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -2895,15 +2895,17 @@ function brainField(canvas) {
   const outQ = (v) => 1 - (1 - v) ** 4;   // 開場旋轉用：一開始快、最後很緩地接上平常的轉速
   const outBack = (v) => { const c = 1.9; return v <= 0 ? 0 : v >= 1 ? 1 : 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; };
   const SLOW = matchMedia("(max-width: 900px), (pointer: coarse)").matches; let FR = 0;
-  let I1 = 1, I2 = 1, IT = 9, ZB = new Float32Array(4096);
+  let I1 = 1, I2 = 1, IT = 0, ZB = new Float32Array(4096);
   const frame = (now) => {
     if (!reduce) requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
     if (SLOW && (FR++ & 1)) return;   // 手機：每兩格畫一次（30 fps），大腦轉得慢看不出差別，但省一半的運算，整頁比較不卡
-    IT = reduce ? 9 : (now - T0) / 1000;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    // 開場動畫的時間用「每格累加」而不是看時鐘：就算網頁剛好在忙（載入試算表內容）卡了一下，
+    // 動畫也只是暫停一下、接著從原地繼續，不會一口氣跳一大段（跳的那一下就是看起來卡頓的原因）
+    IT = reduce ? 9 : IT + (IT < 9 ? Math.min(dt, 0.034) : 0);
     I1 = outC(clamp01(IT / 1.9));                 // 神經元聚合
     I2 = outC(clamp01((IT - 0.7) / 1.5));         // 網格浮現
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     yaw += dt;
     rx += (ty - rx) * 0.05; ry += (tx - ry) * 0.05;
     if (!dragging) { velY += (Math.sign(velY || 1) * AUTO - velY) * Math.min(1, dt * 1.2); rotY += velY * dt; rotX *= 1 - Math.min(1, dt * 0.8); }
@@ -3231,7 +3233,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   staticTimetable();
   await Promise.all([renderMembers(), renderNews(), renderPublications(), renderContact()].map((p) => Promise.resolve(p).catch((e) => console.error(e))));
   restoreScroll();
-  appleFx();
+  // 捲動動畫要把介紹文字拆成一個字一個字，比較花時間：等瀏覽器有空時再做，不跟開場動畫搶
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(appleFx, { timeout: 2500 });
 });
 
 /* ---------- 重新整理後回到原本的位置 ----------
