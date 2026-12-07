@@ -10,9 +10,11 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "19GLlbBtb3GbVKImtQjkIMTjpU9Yk00fc";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
 <meta name="description" content="國立陽明交通大學電控工程研究所 腦與AI科技實驗室（BATLAB），指導教授劉益宏。研究腦波訊號處理、機器學習、腦疾病輔助診斷與腦機介面。">
 <!-- 分享預覽與搜尋引擎設定：網址改變時，把下面的 https://batlab819-nycu.github.io/ 全部換成新網址 -->
@@ -1429,6 +1431,29 @@ html.cd-lock{overflow:hidden}
   .member .more .row:first-child{margin-top:8px}
 }
 .member .avatar b{transition:opacity .4s}.member:hover .avatar b,.member:focus-within .avatar b{opacity:.12}
+/* v19.1 課表的課程方塊：參考行事曆的事件樣式——圓角、左側一條課程色、淡色底，文字用同色系的深淺，不再是頂部色條 */
+.wv-bar{border-radius:8px!important;background:color-mix(in srgb,var(--cc) 8%,#fff)!important;padding:10px 12px 8px 15px!important;overflow:hidden;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 10%,transparent)!important}
+.wv-bar::before{left:0!important;top:0!important;bottom:0!important;right:auto!important;width:3px!important;height:auto!important;border-radius:0!important;
+  transform:scaleY(0)!important;transform-origin:top!important}
+.tt-wrap.in .wv-bar::before{transform:scaleY(1)!important}
+.wv-bar b{color:color-mix(in srgb,var(--cc) 62%,#14202c)!important;font-size:14px!important;font-weight:650!important;letter-spacing:.01em}
+.wv-bar small{color:color-mix(in srgb,var(--cc) 55%,#6b7785)!important;font-size:12px!important;font-variant-numeric:tabular-nums;margin-top:2px}
+.wv-bar:hover,.wv-bar.hl{background:color-mix(in srgb,var(--cc) 13%,#fff)!important}
+.wv-bar.sel{background:color-mix(in srgb,var(--cc) 16%,#fff)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 30%,transparent)!important}
+.wv-bar.sel::before,.wv-bar:hover::before{width:4px!important}
+@media (max-width:640px){.wv-bar{border-radius:6px!important;padding:5px 5px 4px 8px!important}.wv-bar b{font-size:12px!important}}
+/* 一小時以內的短課：名稱和時間排同一行，才放得下 */
+.wv-bar.short{flex-direction:row!important;flex-wrap:wrap;align-items:baseline;align-content:flex-start;column-gap:8px;padding-top:6px!important;padding-bottom:4px!important}
+.wv-bar.short small{margin-top:0}
+/* v19.2 不跟著手機的深色模式變色：告訴瀏覽器這個網站只有淺色版，不要自動反轉顏色 */
+:root{color-scheme:only light}
+html{forced-color-adjust:none}
+/* v19.3 常見問題回答裡的連結 */
+.faq .ans a{color:var(--primary);font-weight:500;text-decoration:underline;text-decoration-color:rgba(17,114,183,.35);text-underline-offset:3px;transition:text-decoration-color .2s}
+.faq .ans a:hover{text-decoration-color:var(--primary)}
+.faq .ans a.faq-link{display:inline-flex;align-items:center;gap:6px}
+.faq .ans a.faq-link .bi,.faq .ans a.faq-link svg{width:13px;height:13px}
 
 </style>
 </head>
@@ -2240,8 +2265,26 @@ async function applySheetContent() {
   // 分頁清空 → 整個「常見問題」區塊隱藏
   if (faq) {
     const Q = faq.filter((r) => r["問題"]);
+    // 回答裡的連結：寫成 [顯示文字](網址)，或直接貼網址都會變成可以點的連結；也可以填在「連結」欄（整段回答變成可點）
+    const linkTxt = (t) => {
+      const parts = []; let last = 0;
+      const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>（）()「」，。、]+)/g; let m;
+      while ((m = re.exec(t))) {
+        parts.push(esc(t.slice(last, m.index)));
+        const url = safeUrl(m[2] || m[3]), label = m[1] || m[3];
+        parts.push(url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(m[0]));
+        last = re.lastIndex;
+      }
+      parts.push(esc(t.slice(last)));
+      return parts.join("");
+    };
+    const ansHtml = (r) => {
+      const link = safeUrl(r["連結"]), body = paras(r["回答"]);
+      if (link) return body.length ? `<a class="faq-link" href="${esc(link)}" target="_blank" rel="noopener">${body.map(esc).join("<br>")}${ICON("bi-arrow-up-right")}</a>` : `<a class="faq-link" href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a>`;
+      return body.map(linkTxt).join("<br>");
+    };
     const one = (r, open) => `<div class="faq-item${open ? " open" : ""}"><button>${esc(r["問題"])}${ICON("bi-chevron-down")}</button>
-        <div class="ans"><div>${paras(r["回答"]).map(esc).join("<br>")}</div></div></div>`;
+        <div class="ans"><div>${ansHtml(r)}</div></div></div>`;
     const blocks = [];
     Q.forEach((r) => {
       const f = (r["資料夾"] || "").trim();
@@ -2791,7 +2834,7 @@ function brainField(canvas) {
     }
   }
 
-  // 2b. 腦波帽：32 通道（BioSemi／EasyCap 32 的標準配置，國際 10-10 系統）
+  // 2b. 腦波帽：照實驗室的電極帽配置（國際 10-20／10-10 系統）
   //  座標用 BESA 球座標（EasyCap 電極表的 Theta／Phi）：Theta = 離頭頂的角度，負號 = 左腦；
   //  Phi = 從右耳往鼻子方向轉的角度。Fpz、T7、T8、Oz 在 Theta = 90° 的同一個水平面上。
   const besa = (th, ph) => {
@@ -2801,14 +2844,16 @@ function brainField(canvas) {
     const tilt = 9 * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
     return [yf * ct - zu * st, yf * st + zu * ct, xr];                                         // 換成模型的 前、上、右
   };
+  // 實驗室實際使用的電極帽（Neuroscan Quik-Cap 32 的配置，照片上的標籤 FP1、FP2、FT7、C3、CP4、T5…）：
+  //  頭皮上 30 個 + 兩耳後 A1／A2 參考電極（耳後的不畫）。舊名 T3/T4/T5/T6 = 新名 T7/T8/P7/P8，位置相同
   const B = {
-    Fp1: [-90, -72], Fp2: [90, 72], AF3: [-74, -68], AF4: [74, 68],
-    F7: [-90, -36], F3: [-60, -51], Fz: [45, 90], F4: [60, 51], F8: [90, 36],
-    FC5: [-69, -21], FC1: [-31, -46], FC2: [31, 46], FC6: [69, 21],
-    T7: [-90, 0], C3: [-45, 0], Cz: [0, 0], C4: [45, 0], T8: [90, 0],
-    CP5: [-69, 21], CP1: [-31, 46], CP2: [31, -46], CP6: [69, -21],
-    P7: [-90, 36], P3: [-60, 51], Pz: [45, -90], P4: [60, -51], P8: [90, -36],
-    PO3: [-74, 68], PO4: [74, -68], O1: [-90, 72], Oz: [90, -90], O2: [90, -72],
+    FP1: [-90, -72], FP2: [90, 72],
+    F7: [-90, -36], F3: [-60, -51], FZ: [45, 90], F4: [60, 51], F8: [90, 36],
+    FT7: [-90, -18], FC3: [-51, -22], FCZ: [23, 90], FC4: [51, 22], FT8: [90, 18],
+    T3: [-90, 0], C3: [-45, 0], CZ: [0, 0], C4: [45, 0], T4: [90, 0],
+    TP7: [-90, 18], CP3: [-51, 22], CPZ: [23, -90], CP4: [51, -22], TP8: [90, -18],
+    T5: [-90, 36], P3: [-60, 51], PZ: [45, -90], P4: [60, -51], T6: [90, -36],
+    O1: [-90, 72], OZ: [90, -90], O2: [90, -72],
   };
   const EL = Object.entries(B).map(([n, [t, p]]) => [n, besa(t, p)]);
   // 電極直接放在頭皮上（頭的中心＝雙耳連線的中點，θ = 90° 是耳朵的高度）
@@ -3397,7 +3442,7 @@ function renderTimetable(C, slots) {
   // 直式：上方是星期（欄），左邊是時間（列）
   const cols = days.map(({ day, segs }, d) => `
       <div class="wv-col" data-d="${d}">
-        ${segs.map((g) => `<button class="wk-bar wv-bar tt-c" data-c="${g.c}" style="--cc:${CC[g.c % CC.length][1]};--t:${pct(g.a)}%;--h:${pct(g.b) - pct(g.a)}%;--lane:${g.l};--lanes:${g.n};--k:${order++}">
+        ${segs.map((g) => `<button class="wk-bar wv-bar tt-c${g.b - g.a <= 60 ? " short" : ""}" data-c="${g.c}" style="--cc:${CC[g.c % CC.length][1]};--t:${pct(g.a)}%;--h:${pct(g.b) - pct(g.a)}%;--lane:${g.l};--lanes:${g.n};--k:${order++}">
             <b>${esc(C[g.c]["課程名稱"])}</b><small>${hh(g.a)}–${hh(g.b)}</small></button>`).join("")}
       </div>`).join("");
   const title = T("課程｜課表標題", "每週課表"), hint = T("課程｜課表提示", "點選課程查看介紹");
