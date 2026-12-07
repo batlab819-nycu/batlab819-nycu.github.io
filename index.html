@@ -1486,6 +1486,18 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
   .cd-link{margin:30px 48px 0!important}
 }
 .tt-head .tt-terms:first-child{margin-left:0}
+/* v19.8 手機：維持原本的樣子，只把字調小（課名、成員資料不會被截斷） */
+@media (max-width:640px){
+  .wv-bar{padding-left:6px!important;padding-right:2px!important}
+  .wv-bar b{font-size:10.5px!important;line-height:1.3;letter-spacing:-.02em!important;text-wrap:balance}
+  .wv-bar small{font-size:9.5px!important;line-height:1.3;letter-spacing:0}
+  .wv-bar.short{column-gap:4px}
+}
+@media (max-width:700px){
+  .member .more .row{font-size:10.5px!important;line-height:1.4}
+  .member .more .row span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+}
+@media (max-width:700px){.tt-head .tt-terms,.tt-head .tt-terms:first-child{margin:4px auto 0}}
 
 </style>
 </head>
