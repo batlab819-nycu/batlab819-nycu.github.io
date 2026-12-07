@@ -14,6 +14,8 @@ const SHEET_ID = "1XFmsWhbXbRSj2I3yBTifbs01hNsRffWF";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="supported-color-schemes" content="light">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
 <meta name="description" content="國立陽明交通大學電控工程研究所 腦與AI科技實驗室（BATLAB），指導教授劉益宏。研究腦波訊號處理、機器學習、腦疾病輔助診斷與腦機介面。">
@@ -1465,6 +1467,25 @@ html{forced-color-adjust:none}
    每切一次瀏覽器就要換圖層，電腦上會看到頭閃一下。這裡固定住，不再切換 */
 html.fx #brainField,html.fx.hscroll #brainField{will-change:transform,opacity}
 html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,opacity}
+/* v19.6 學期：課程卡左上一個小標籤；課表上方可切換上／下學期 */
+.course-term{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--cc,#2c6fb7);background:color-mix(in srgb,var(--cc,#2c6fb7) 10%,#fff);border:1px solid color-mix(in srgb,var(--cc,#2c6fb7) 22%,#fff)}
+.tt-head{align-items:center;flex-wrap:wrap}
+.tt-terms{display:inline-flex;padding:3px;border-radius:999px;background:#eef2f6;gap:2px;margin-right:auto;margin-left:18px}
+.tt-terms button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;color:#6b7785;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.tt-terms button.on{background:#fff;color:var(--dark,#16222e);box-shadow:0 1px 3px rgba(20,40,60,.12)}
+.tt-terms button:focus-visible{outline:2px solid #2c6fb7;outline-offset:2px}
+.wv-bar.off,.wk-chip.off{opacity:0!important;pointer-events:none;transform:scale(.96)}
+.wv-bar,.wk-chip{transition:opacity .35s ease,transform .35s ease}
+@media (max-width:700px){.tt-terms{margin:6px auto 2px;align-self:center}}
+/* v19.7 電腦版課程側欄加寬（原本 440px 太窄） */
+@media (min-width:701px){
+  .cd-panel{width:min(640px,calc(100vw - 28px))!important}
+  .cd-body > header.cd-top{padding:44px 48px 0!important}
+  .cd-sec{padding:0 48px!important}
+  .cd-intro{padding:22px 48px 0!important}
+  .cd-link{margin:30px 48px 0!important}
+}
+.tt-head .tt-terms:first-child{margin-left:0}
 
 </style>
 </head>
@@ -1642,22 +1663,22 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
 <!-- ======= 課程 ======= -->
 <section class="sec" id="courses">
   <div class="container">
-    <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜課程介紹">Courses</span><h2 data-key="標題｜課程介紹">課程介紹</h2><p data-key="副標題｜課程介紹">劉益宏教授在陽明交大開設的課程</p></div>
+    <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜課程介紹">Courses</span><h2 data-key="標題｜課程介紹">課程介紹</h2></div>
     <div class="courses" id="courseList">
-      <div class="course" data-anim="fade-up" data-time="R34n" data-cat="研究所" data-unit="電控所" data-link="">
-        <h3>計算神經科學</h3>
+      <div class="course" data-anim="fade-up" data-time="R34n" data-term="下學期" data-cat="研究所" data-unit="電控所" data-link="">
+        <span class="course-term">下學期</span><h3>計算神經科學</h3>
         <p>透過基礎知識、論文研讀與專題實作，理解跨領域的神經科學與腦機介面研究，並能自己動手做。</p>
         <div class="more"><ol><li>基礎知識（6 週）：腦電圖量測與處理、常用腦波特徵與資料收集流程</li><li>論文研讀（4 週）：計算神經科學與腦機介面的近期論文</li><li>專題實作（6 週）：自訂題目，分析腦波資料並提出方法，期末報告</li><li>評分：心得報告 10%、作業 30%、論文研讀報告 20%、每週專題進度 20%、期末專題報告 20%</li></ol></div>
         <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
       </div>
-      <div class="course" data-anim="fade-up" data-delay="100" data-time="M567" data-cat="研究所" data-unit="電控所" data-link="">
-        <h3>機器學習</h3>
+      <div class="course" data-anim="fade-up" data-delay="100" data-time="M567" data-term="上學期" data-cat="研究所" data-unit="電控所" data-link="">
+        <span class="course-term">上學期</span><h3>機器學習</h3>
         <p>從演算法的基本概念出發，學習數學推導、程式實作與分析，並具備閱讀機器學習論文、在不同研究領域快速提出解決方案的能力。</p>
         <div class="more"><ol><li>基礎與分類（7 週）：機器學習基礎、多類別分類設計流程、簡單分類器與交叉驗證、SVM、降維、特徵選擇</li><li>異常偵測與應用（3 週）：Novelty detection、機器學習新興應用介紹</li><li>神經網路（4 週）：基礎、學習演算法、深度學習與 CNN</li><li>論文報告（2 週）：分組研讀論文並上台報告（每組 15–20 分鐘）</li><li>先修：微積分、工程數學、線性代數</li><li>評分：作業 30%、期中考 30%、期末考 20%、論文閱讀與報告 15%、實習與參訪心得 5%</li></ol></div>
         <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
       </div>
-      <div class="course" data-anim="fade-up" data-delay="200" data-time="T34 R7" data-cat="大學部" data-unit="電機系" data-link="">
-        <h3>線性代數</h3>
+      <div class="course" data-anim="fade-up" data-delay="200" data-time="T34 R7" data-term="下學期" data-cat="大學部" data-unit="電機系" data-link="">
+        <span class="course-term">下學期</span><h3>線性代數</h3>
         <p>電機系必修課，從線性方程組到特徵值與二次型，建立工程與機器學習最核心的數學基礎。</p>
         <div class="more"><ol><li>線性方程組（3 週）：Linear Equations in Linear Algebra</li><li>矩陣與行列式（3 週）：Matrix Algebra、Determinants</li><li>向量空間（3 週）：Vector Spaces</li><li>特徵值與特徵向量（3 週）：Eigenvalues and Eigenvectors</li><li>正交與最小平方法（3 週）：Orthogonality and Least Squares</li><li>對稱矩陣與二次型（1 週）：Symmetric Matrices and Quadratic Forms</li><li>教科書：David C. Lay, Linear Algebra and Its Applications (6th Global Edition)</li><li>評分：課堂參與 5%、第一次期中考 25%、第二次期中考 35%、期末考 35%</li></ol></div>
         <button class="toggle" data-more>查看課程內容 <i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
@@ -1889,8 +1910,14 @@ const ICON_SET = new Set(["bi-chevron-left", "bi-chevron-right", "bi-activity", 
 const ICON = (n) => `<i class="bi"><svg aria-hidden="true"><use href="#${ICON_SET.has(n) ? n : "bi-activity"}"/></svg></i>`;
 
 
-// 連結只允許 http(s)、mailto 或站內路徑，避免試算表被填入惡意連結
-const safeUrl = (u) => { u = String(u || "").trim(); return /^(https?:\/\/|mailto:|[\w.\/-]+$)/i.test(u) && !/^javascript:/i.test(u) ? u : ""; };
+// 只接受 https/http、mailto，或同網站裡的檔名；擋掉 javascript:、data:、以 // 開頭（會連到別的網站）等寫法
+const safeUrl = (u) => {
+  u = String(u || "").trim();
+  if (/[\s<>"'`\\]/.test(u)) return /^(https?:\/\/|mailto:)/i.test(u) ? encodeURI(decodeURISafe(u)).replace(/["'<>`]/g, "") : "";
+  if (/^https?:\/\/[^/]/i.test(u) || /^mailto:[^\s]+$/i.test(u)) return u;
+  return /^\/?[\w.-][\w.\/-]*$/.test(u) ? u : "";
+};
+function decodeURISafe(u) { try { return decodeURI(u); } catch (e) { return u; } }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 
@@ -2251,10 +2278,10 @@ async function applySheetContent() {
     const C = courses.filter((r) => r["課程名稱"]);
     // 試算表還沒加「類別／開課單位／上課時間」這三欄時，先用網頁內建的資料（依課程名稱對應），課表才不會不見；
     // 試算表一加上這幾欄，就完全以試算表為準
-    if (C.length && !("上課時間" in C[0])) {
+    if (C.length && (!("上課時間" in C[0]) || !("學期" in C[0]))) {
       const built = {};
       document.querySelectorAll("#courseList .course[data-time]").forEach((el) => {
-        built[el.querySelector("h3")?.textContent.trim()] = { "上課時間": el.dataset.time || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "" };
+        built[el.querySelector("h3")?.textContent.trim()] = { "上課時間": el.dataset.time || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "", "學期": el.dataset.term || "" };
       });
       C.forEach((r) => { const b = built[String(r["課程名稱"]).trim()]; if (b) for (const k in b) if (!(k in r)) r[k] = b[k]; });
     }
@@ -2264,7 +2291,7 @@ async function applySheetContent() {
       // 名稱下面一行小字：類別・開課單位　上課時間（有填才顯示）
       const meta = [[r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), slotText(slots[i])].filter(Boolean);
       return `<div class="course" data-anim="fade-up" data-delay="${(i % 3) * 100}" data-c="${i}" style="--cc:${CC[i % CC.length][1]};--cb:${CC[i % CC.length][0]}">
-        <h3>${esc(r["課程名稱"])}</h3>
+        ${r["學期"] ? `<span class="course-term">${esc(r["學期"])}</span>` : ""}<h3>${esc(r["課程名稱"])}</h3>
         ${meta.length ? `<div class="course-meta">${meta.map((x, k) => `<span>${x}</span>`).join("")}</div>` : ""}
         ${r["簡介"] || safeUrl(r["連結"]) ? `<p>${esc(r["簡介"])}${safeUrl(r["連結"]) ? `　<a href="${esc(safeUrl(r["連結"]))}" target="_blank" rel="noopener">課程連結</a>` : ""}</p>` : ""}
         ${more.length ? `<div class="more"><ol>${more.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
@@ -2943,8 +2970,8 @@ function brainField(canvas) {
     mx = e.clientX - r.left; my = e.clientY - r.top;
     if (dragging) {
       const now = performance.now(), dx = e.clientX - lx, dy = e.clientY - ly, dtm = Math.max(8, now - lt);
-      rotY += dx * 0.009; rotX = Math.max(-0.7, Math.min(0.7, rotX + dy * 0.006));
-      velY = velY * 0.5 + (dx * 0.009 / dtm * 1000) * 0.5;
+      rotY -= dx * 0.009; rotX = Math.max(-0.7, Math.min(0.7, rotX - dy * 0.006));   // 往下拉＝臉往下
+      velY = velY * 0.5 + (-dx * 0.009 / dtm * 1000) * 0.5;   // 往右拉＝臉往右轉（像抓著臉）
       lx = e.clientX; ly = e.clientY; lt = now;
       return;
     }
@@ -3342,7 +3369,7 @@ const SA = (() => {
   let st = null;
   try { st = JSON.parse(sessionStorage.getItem("batScroll") || "null"); } catch (e) {}
   // 網址帶 #成員 這類錨點（別人分享的連結）→ 定在那一區，然後把 # 拿掉，之後重新整理就回到自己看的位置
-  const hash = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : "";
+  let hash = ""; try { hash = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : ""; } catch (e) { hash = ""; }   // 網址亂寫（例如 #%E0）也不會讓整頁壞掉
   if (hash) { history.replaceState(null, "", location.pathname + location.search); st = { path: location.pathname, id: hash, off: null }; }
   if (!st || st.path !== location.pathname) return { stop() {}, done() {} };
   const root = document.documentElement;
@@ -3457,6 +3484,14 @@ function renderTimetable(C, slots) {
   if (!all.length) { box.hidden = true; return; }
   const toM = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const nDays = all.some((x) => x.d === 5) ? 6 : 5;
+  // 學期：試算表「學期」欄填「上學期」「下學期」（全學年的課填「上下學期」就兩邊都出現）
+  const termOf = (i) => String(C[i]["學期"] || "").trim();
+  const TERMS = [...new Set(C.map((_, i) => termOf(i)).filter(Boolean))]
+    .sort((a, b) => (a.includes("上") && !a.includes("下") ? 0 : a.includes("下") && !a.includes("上") ? 1 : 2) - (b.includes("上") && !b.includes("下") ? 0 : b.includes("下") && !b.includes("上") ? 1 : 2))
+    .filter((t) => !(t.includes("上") && t.includes("下")));
+  const inTerm = (i, t) => { const x = termOf(i); return !x || x === t || (x.includes("上") && x.includes("下")); };
+  const m0 = new Date().getMonth() + 1, nowTerm = m0 >= 8 || m0 === 1 ? "上" : "下";   // 8 月～1 月是上學期
+  let active = TERMS.find((t) => t.includes(nowTerm)) || TERMS[0] || "";
   // 時間軸：08:00 到 17:30（有更晚的課就延長到那堂課結束後的整點）
   const t0 = 8 * 60;
   const t1 = Math.max(17 * 60 + 30, Math.ceil(Math.max(...all.map((x) => toM(PERIODS[x.p][2]))) / 60) * 60);
@@ -3470,10 +3505,12 @@ function renderTimetable(C, slots) {
       while (k < ps.length) { let e = k; while (e + 1 < ps.length && ps[e + 1] === ps[e] + 1) e++; segs.push({ c, a: toM(PERIODS[ps[k]][1]), b: toM(PERIODS[ps[e]][2]) }); k = e + 1; }
     });
     segs.sort((x, y) => x.a - y.a);
-    // 時間重疊的課分成上下兩排
-    const lanes = [];
-    segs.forEach((g) => { let l = lanes.findIndex((end) => end <= g.a); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = g.b; g.l = l; });
-    segs.forEach((g) => { g.n = lanes.length; });
+    // 時間重疊的課分成上下兩排（不同學期的課不算重疊，各學期分開排）
+    (TERMS.length > 1 ? TERMS : [""]).forEach((t) => {
+      const mine = segs.filter((g) => !t || inTerm(g.c, t)), lanes = [];
+      mine.forEach((g) => { let l = lanes.findIndex((end) => end <= g.a); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = g.b; g.l = l; });
+      mine.forEach((g) => { g.n = lanes.length; });
+    });
     return { day, segs };
   });
   const hh = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -3483,12 +3520,13 @@ function renderTimetable(C, slots) {
   // 直式：上方是星期（欄），左邊是時間（列）
   const cols = days.map(({ day, segs }, d) => `
       <div class="wv-col" data-d="${d}">
-        ${segs.map((g) => `<button class="wk-bar wv-bar tt-c${g.b - g.a <= 60 ? " short" : ""}" data-c="${g.c}" style="--cc:${CC[g.c % CC.length][1]};--t:${pct(g.a)}%;--h:${pct(g.b) - pct(g.a)}%;--lane:${g.l};--lanes:${g.n};--k:${order++}">
+        ${segs.map((g) => `<button class="wk-bar wv-bar tt-c${g.b - g.a <= 60 ? " short" : ""}" data-c="${g.c}" data-term="${esc(termOf(g.c))}" style="--cc:${CC[g.c % CC.length][1]};--t:${pct(g.a)}%;--h:${pct(g.b) - pct(g.a)}%;--lane:${g.l};--lanes:${g.n};--k:${order++}">
             <b>${esc(C[g.c]["課程名稱"])}</b><small>${hh(g.a)}–${hh(g.b)}</small></button>`).join("")}
       </div>`).join("");
-  const title = T("課程｜課表標題", "每週課表"), hint = T("課程｜課表提示", "點選課程查看介紹");
+  const title = "", hint = T("課程｜課表提示", "點選課程查看介紹");
   const rest = C.map((r, i) => i).filter((i) => !slots[i].length);
-  box.innerHTML = `<div class="tt-head">${title ? `<h3 class="tt-title">${esc(title)}</h3>` : ""}${hint ? `<span class="tt-hint">${esc(hint)}</span>` : ""}</div>
+  const tabs = TERMS.length > 1 ? `<div class="tt-terms" role="tablist">${TERMS.map((t) => `<button role="tab" data-term="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : "";
+  box.innerHTML = `<div class="tt-head">${title ? `<h3 class="tt-title">${esc(title)}</h3>` : ""}${tabs}${hint ? `<span class="tt-hint">${esc(hint)}</span>` : ""}</div>
     <div class="wv" style="--hours:${(t1 - t0) / 60};--days:${nDays}">
       <div class="wv-head"><div></div>${days.map(({ day }, d) => `<div class="wv-day" data-d="${d}">週${day[1]}</div>`).join("")}</div>
       <div class="wv-body">
@@ -3500,6 +3538,17 @@ function renderTimetable(C, slots) {
     ${rest.length ? `<div class="tt-rest"><span>${esc(T("課程｜其他課程", "其他課程"))}</span>${rest.map((c) => `<button class="wk-chip tt-c" data-c="${c}" style="--cc:${CC[c % CC.length][1]}">${esc(C[c]["課程名稱"])}</button>`).join("")}</div>` : ""}`;
   box.hidden = false;
   document.getElementById("courses").classList.add("has-tt");
+  // 切換學期：只顯示那學期的課；另一學期的課變淡藏起來
+  const showTerm = (t) => {
+    active = t;
+    box.querySelectorAll(".tt-terms button").forEach((b) => { const on = b.dataset.term === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    box.querySelectorAll(".wv-bar, .wk-chip").forEach((b) => {
+      const ok = !t || inTerm(Number(b.dataset.c), t);
+      b.classList.toggle("off", !ok); b.tabIndex = ok ? 0 : -1; b.setAttribute("aria-hidden", !ok);
+    });
+  };
+  box.querySelector(".tt-terms")?.addEventListener("click", (e) => { const b = e.target.closest("button[data-term]"); if (b) showTerm(b.dataset.term); });
+  if (TERMS.length > 1) showTerm(active);
   box.addEventListener("click", (e) => { const b = e.target.closest(".tt-c"); if (b) openCourse(C, slots, Number(b.dataset.c), e.detail === 0 ? b : null); });   // 用滑鼠點的，關掉側欄後不把焦點框留在課程上
   // 同一門課的所有時段一起亮
   box.querySelectorAll(".tt-c").forEach((el) => {
@@ -3541,7 +3590,7 @@ function openCourse(C, slots, c, from) {
     addEventListener("keydown", (e) => { if (e.key === "Escape" && dw.classList.contains("open")) closeCourse(); });
   }
   const r = C[c], col = CC[c % CC.length], more = paras(r["詳細內容"]), link = safeUrl(r["連結"]);
-  const unit = [r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), when = slotText(slots[c]);
+  const unit = [r["學期"], r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), when = slotText(slots[c]);
   dw.style.setProperty("--cc", col[1]); dw.style.setProperty("--cb", col[0]);
   // 詳細內容分成兩類：「課程內容」（各單元，例如「基礎與分類（7 週）：…」）和「課程資訊」（先修、評分、教材等）
   const INFO = /^(先修|先修課程|預修|評分|評分方式|成績|成績計算|教材|教科書|課本|參考書|參考書目|參考資料|授課語言|上課語言|上課方式|授課方式|學分|學分數|備註|注意事項|助教|Office ?hours?|修課人數|選課|選課方式|考試|作業)$/i;
@@ -3606,7 +3655,7 @@ function staticTimetable() {
     "課程名稱": el.querySelector("h3")?.textContent.trim() || "",
     "簡介": el.querySelector(":scope > p")?.textContent.trim() || "",
     "詳細內容": [...el.querySelectorAll(".more li")].map((li) => li.textContent.trim()).join("\n"),
-    "連結": el.dataset.link || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "", "上課時間": el.dataset.time || "",
+    "連結": el.dataset.link || "", "類別": el.dataset.cat || "", "開課單位": el.dataset.unit || "", "上課時間": el.dataset.time || "", "學期": el.dataset.term || "",
   }));
   renderTimetable(C, C.map((r) => parseSlots(r["上課時間"])));
 }
