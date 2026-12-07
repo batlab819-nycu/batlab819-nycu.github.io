@@ -1454,6 +1454,17 @@ html{forced-color-adjust:none}
 .faq .ans a:hover{text-decoration-color:var(--primary)}
 .faq .ans a.faq-link{display:inline-flex;align-items:center;gap:6px}
 .faq .ans a.faq-link .bi,.faq .ans a.faq-link svg{width:13px;height:13px}
+/* v19.4 開場不閃：大腦畫布和標題區從一開始就放在自己的圖層上，
+   之後捲動特效加上去時瀏覽器不必臨時換圖層（臨時換的那一格會閃一下） */
+#brainField{transform:translateZ(0) scale(1);transform-origin:50% 30%;will-change:transform,opacity;backface-visibility:hidden}
+.hero .container{transform:translateZ(0);will-change:transform,opacity;backface-visibility:hidden}
+.fx #brainField{transform:translateZ(0) scale(calc(1 - var(--hp,0) * .1))}
+.fx .hero .container{transform:translateZ(0) translateY(calc(var(--hp,0) * -40px)) scale(calc(1 - var(--hp,0) * .06))}
+.fx:not(.hscroll) .hero .container{filter:none}
+/* v19.5 前面有規則在加上 .fx（約頭轉完時）和開始捲動時切換 will-change，
+   每切一次瀏覽器就要換圖層，電腦上會看到頭閃一下。這裡固定住，不再切換 */
+html.fx #brainField,html.fx.hscroll #brainField{will-change:transform,opacity}
+html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,opacity}
 
 </style>
 </head>
@@ -2898,11 +2909,13 @@ function brainField(canvas) {
   const DOT = sprite(BLUE, 0.35), GLOW = sprite(PINK, 0.18), CORE = sprite("255,255,255", 0.3);
 
   // 4. 畫面大小、滑鼠
-  let W, H, dpr, scale, cx, cy, tScale, tCy;
+  let W, H, dpr, scale, cx, cy, tScale, tCy, mustDraw = false;
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // 畫質與流暢度的平衡
     W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 重設畫布尺寸會把畫面清空，沒變就不要動它（不然會閃一下）；真的變了就讓下一格一定要畫
+    const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); mustDraw = true; }
     // 大腦放在標題上方的空間
     const top = W < 700 ? 108 : 92, textTop = hero.querySelector("h1").getBoundingClientRect().top - hero.getBoundingClientRect().top;
     const room = Math.max(160, textTop - top);
@@ -2957,7 +2970,8 @@ function brainField(canvas) {
   const frame = (now) => {
     if (!reduce) requestAnimationFrame(frame);
     if (!visible || document.hidden) { last = now; return; }
-    if (SLOW && (FR++ & 1)) return;   // 手機：每兩格畫一次（30 fps），大腦轉得慢看不出差別，但省一半的運算，整頁比較不卡
+    if (SLOW && (FR++ & 1) && !mustDraw) return;
+    mustDraw = false;   // 手機：每兩格畫一次（30 fps），大腦轉得慢看不出差別，但省一半的運算，整頁比較不卡
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     { const k = Math.min(1, dt * 3); scale += (tScale - scale) * k; cy += (tCy - cy) * k; }
     // 開場動畫的時間用「每格累加」而不是看時鐘：就算網頁剛好在忙（載入試算表內容）卡了一下，
@@ -3232,11 +3246,13 @@ function eegLive(canvas) {
   for (let i = 0; i < N; i++) { w = w * 0.86 + (Math.random() - 0.5); v = v * 0.7 + w * 0.5; buf[i] = v; }   // 平滑的隨機腦波
   let mxv = 0; for (let i = 0; i < N; i++) mxv = Math.max(mxv, Math.abs(buf[i]));
   for (let i = 0; i < N; i++) buf[i] /= mxv;   // 縮放到 -1～1
-  let W, H, dpr;
+  let W, H, dpr, mustDraw = false;
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 重設畫布尺寸會把畫面清空，沒變就不要動它（不然會閃一下）；真的變了就讓下一格一定要畫
+    const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); mustDraw = true; }
   };
   size(); window.addEventListener("resize", size);
   let t = 0, last = 0, act = 0, visible = true, fr2 = 0; const SLOW2 = matchMedia("(max-width: 900px), (pointer: coarse)").matches;
@@ -3245,7 +3261,8 @@ function eegLive(canvas) {
   const draw = (now) => {
     if (!reduce) requestAnimationFrame(draw);
     if (!visible || document.hidden) { last = now; return; }
-    if (SLOW2 && (fr2++ & 1)) return;   // 手機 30 fps
+    if (SLOW2 && (fr2++ & 1) && !mustDraw) return;   // 手機 30 fps
+    mustDraw = false;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     act += ((window.batBrainActivity || 0) - act) * 0.08;
     t += dt * 70;                              // 速度固定，只有振幅會變
