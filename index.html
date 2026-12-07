@@ -2898,7 +2898,7 @@ function brainField(canvas) {
   const DOT = sprite(BLUE, 0.35), GLOW = sprite(PINK, 0.18), CORE = sprite("255,255,255", 0.3);
 
   // 4. 畫面大小、滑鼠
-  let W, H, dpr, scale, cx, cy;
+  let W, H, dpr, scale, cx, cy, tScale, tCy;
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // 畫質與流暢度的平衡
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -2906,9 +2906,13 @@ function brainField(canvas) {
     // 大腦放在標題上方的空間
     const top = W < 700 ? 108 : 92, textTop = hero.querySelector("h1").getBoundingClientRect().top - hero.getBoundingClientRect().top;
     const room = Math.max(160, textTop - top);
-    scale = Math.min(W * (W < 700 ? 0.36 : 0.26), room / 3.05); cx = W / 2; cy = top + scale * 1.14;   // 整顆頭（含脖子）放進標題上方
+    // 整顆頭（含脖子）放進標題上方。字型下載完、試算表文字放上去、手機網址列收起時，標題位置會變，
+    // 頭的大小也跟著要變；這裡只記下「目標大小」，每一格慢慢靠過去，不會一下子突然放大
+    tScale = Math.min(W * (W < 700 ? 0.36 : 0.26), room / 3.05); tCy = top + tScale * 1.14; cx = W / 2;
+    if (scale === undefined) { scale = tScale; cy = tCy; }
   };
   size(); window.addEventListener("resize", size); setTimeout(size, 600); document.fonts && document.fonts.ready.then(size);
+  window.ResizeObserver && new ResizeObserver(() => size()).observe(hero.querySelector("h1").parentElement);   // 標題區文字變了也重新算（大小會慢慢變過去）
   let mx = -9999, my = -9999, tx = 0, ty = 0, rx = 0, ry = 0, yaw = 0, lastSpawn = 0;
   // 旋轉：自動慢慢轉一整圈；按住拖曳（手機用手指左右滑）可以自由轉動，放開後會慣性滑行
   let rotY = 0, rotX = 0, velY = 0.28, dragging = false, lx = 0, ly = 0, lt = 0;
@@ -2955,6 +2959,7 @@ function brainField(canvas) {
     if (!visible || document.hidden) { last = now; return; }
     if (SLOW && (FR++ & 1)) return;   // 手機：每兩格畫一次（30 fps），大腦轉得慢看不出差別，但省一半的運算，整頁比較不卡
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    { const k = Math.min(1, dt * 3); scale += (tScale - scale) * k; cy += (tCy - cy) * k; }
     // 開場動畫的時間用「每格累加」而不是看時鐘：就算網頁剛好在忙（載入試算表內容）卡了一下，
     // 動畫也只是暫停一下、接著從原地繼續，不會一口氣跳一大段（跳的那一下就是看起來卡頓的原因）
     IT = reduce ? 9 : IT + (IT < 9 ? Math.min(dt, 0.034) : 0);
