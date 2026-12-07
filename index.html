@@ -3508,7 +3508,7 @@ function openCourse(C, slots, c, from) {
   more.forEach((x) => {
     const m = x.match(/^([^：:]{1,40})[：:]\s*(.+)$/);
     if (m && INFO.test(m[1].trim())) infos.push([m[1].trim(), m[2].trim()]);
-    else units.push(m ? [m[1].trim(), m[2].trim()] : ["", x]);
+    else units.push(m ? [m[1].trim(), m[2].trim()] : [x.trim(), ""]);   // 沒寫冒號 → 只有單元名稱，不顯示下面那行說明
   });
   // 單元標題裡的「（7 週）」拿出來，畫成週數比例條
   // 週數可以寫「7 週」或範圍「4–5 週」「4-5 週」「4~5 週」
