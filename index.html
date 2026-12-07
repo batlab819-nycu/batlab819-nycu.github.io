@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "19GLlbBtb3GbVKImtQjkIMTjpU9Yk00fc";
+const SHEET_ID = "";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BATLAB 腦與AI科技實驗室｜國立陽明交通大學 電控工程研究所</title>
@@ -1636,7 +1636,7 @@ html.cd-lock{overflow:hidden}
   <div class="container">
     <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜常見問題">FAQ</span><h2 data-key="標題｜常見問題">常見問題</h2><p data-key="副標題｜常見問題">想加入實驗室的同學可以先看這裡</p></div>
     <div class="faq" id="faqList">
-      <div class="faq-item open" data-anim="fade-up"><button>加入實驗室需要什麼背景？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
+      <div class="faq-item" data-anim="fade-up"><button>加入實驗室需要什麼背景？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
         <div class="ans"><div>電機、電控、機械、資工、生醫工程等背景都可以。對腦波、訊號處理或機器學習有興趣最重要；會 Python 或 MATLAB 上手會比較快，不會也可以進來再學。</div></div></div>
       <div class="faq-item" data-anim="fade-up" data-delay="100"><button>加入後會做哪些事？<i class="bi"><svg aria-hidden="true"><use href="#bi-chevron-down"/></svg></i></button>
         <div class="ans"><div>設計腦波實驗並收案、做訊號前處理與特徵擷取、訓練和評估模型，以及讀論文、寫論文與投稿。</div></div></div>
@@ -2252,7 +2252,7 @@ async function applySheetContent() {
     });
     document.getElementById("faqList").innerHTML = blocks.map((b, i) => {
       const d = `data-anim="fade-up" data-delay="${Math.min(i, 4) * 80}"`;
-      if (b.q) return one(b.q, i === 0).replace('<div class="faq-item', `<div ${d} class="faq-item`);
+      if (b.q) return one(b.q, false).replace('<div class="faq-item', `<div ${d} class="faq-item`);
       return `<div class="faq-item folder" ${d}><button>${esc(b.folder)}${ICON("bi-chevron-down")}</button>
         <div class="ans"><div class="sub">${b.items.map((r) => one(r, false)).join("")}</div></div></div>`;
     }).join("");
