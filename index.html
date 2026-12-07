@@ -1498,6 +1498,9 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
   .member .more .row span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 }
 @media (max-width:700px){.tt-head .tt-terms,.tt-head .tt-terms:first-child{margin:4px auto 0}}
+/* v19.9 首頁介紹清空時，副標題和下面腦波線之間不要留一大塊空白 */
+.hero:has(.desc[hidden]){padding-bottom:clamp(56px,8vh,84px)}
+@media (max-width:700px){.hero:has(.desc[hidden]){padding-bottom:40px}}
 
 </style>
 </head>
