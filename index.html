@@ -1630,6 +1630,96 @@ html.nav-compact .navmenu.open{transform:none;opacity:1;pointer-events:auto}
 html.nav-compact .navmenu a{padding:12px 0;border-bottom:1px solid var(--line)}
 html.nav-compact .navmenu a::after{display:none}
 html.nav-compact .navmenu a.active{color:var(--primary)}
+/* v24.3 「查看研究主題」：拿掉圓圈加號，改成文字＋細箭頭，底下一條細線（滑過時拉長） */
+.rx-go{position:relative;gap:10px!important;padding-bottom:6px;font-size:14px!important;font-weight:500!important;letter-spacing:.08em!important;color:#3a4552!important}
+.rx-go::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:28px;background:currentColor;opacity:.55;transition:width .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+.rx-head:hover .rx-go::after,.rx-head.on .rx-go::after{width:100%;opacity:.9}
+.rx-go i{width:9px!important;height:9px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  border-right:1.5px solid currentColor!important;border-bottom:1.5px solid currentColor!important;transform:translateY(-3px) rotate(45deg)!important;transition:transform .45s cubic-bezier(.2,.8,.2,1)!important}
+.rx-go i::before,.rx-go i::after{content:none!important}
+.rx-head:hover .rx-go i{transform:translateY(-1px) rotate(45deg)!important}
+.rx-head.on .rx-go i{transform:translateY(2px) rotate(-135deg)!important;color:inherit!important}
+.rx-head.on .rx-go{color:#121d29!important}
+/* 合作企業 Logo：有 Logo 就只放 Logo（企業名稱留給螢幕閱讀器），平常灰階、滑過那一列才顯示原色 */
+.rx-pn.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rx-logo{max-width:120px!important;max-height:30px!important;filter:grayscale(1) contrast(1.05);opacity:.72;transition:filter .4s ease,opacity .4s ease}
+.rx-topics li:hover .rx-logo{filter:none;opacity:1}
+@media (hover:none){.rx-logo{filter:none;opacity:1}}
+/* v24.4 合作企業欄：固定寬度、靠右對齊；Logo 放在同樣大小的框位裡（白底自動去掉、統一灰階），年份在下面一行 */
+.rx-topics.with-p li{grid-template-columns:1fr 168px!important}
+.rx-p{flex-direction:column!important;align-items:flex-end!important;justify-content:center;gap:6px!important;width:168px;text-align:right}
+.rx-logo{display:block;width:auto!important;height:auto!important;max-width:128px!important;max-height:34px!important;object-fit:contain;object-position:right center;
+  mix-blend-mode:multiply;filter:grayscale(1) contrast(1.15) brightness(.92)!important;opacity:.78!important;transition:filter .45s ease,opacity .45s ease}
+.rx-topics li:hover .rx-logo{filter:grayscale(0)!important;opacity:1!important}
+.rx-p .rx-pn{font-size:14.5px;letter-spacing:.06em}
+.rx-p .rx-years{font-size:12px;letter-spacing:.08em}
+@media (hover:none){.rx-logo{filter:grayscale(1) contrast(1.15) brightness(.92)!important}}
+@media (max-width:900px){
+  .rx-topics.with-p li{grid-template-columns:1fr!important}
+  .rx-p{width:auto;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:12px!important;text-align:left}
+  .rx-logo{object-position:left center;max-height:28px!important}
+}
+/* 讓 Logo 的白底能和頁面底色融合（不另外建立圖層） */
+.rx{z-index:auto!important}
+.rx-detail.on,.rx-detail.on .rx-topics li{transform:none}
+.rx-logo,.rx-topics li .rx-logo{filter:grayscale(1)!important}
+.rx-topics li:hover .rx-logo{filter:grayscale(0)!important}
+@media (hover:none){.rx-logo{filter:grayscale(1)!important}}
+/* 「合作對象」小標：放在企業名稱或 Logo 上方 */
+.rx-pl{font-size:11.5px;font-weight:500;letter-spacing:.14em;color:#9aa3ad;line-height:1}
+@media (max-width:900px){.rx-p{flex-wrap:wrap}.rx-pl{flex-basis:100%;margin-bottom:2px}}
+/* 手機：「合作對象｜台積電 2024–2026」排成一行，中間一條細直線 */
+@media (max-width:900px){
+  .rx-p{flex-wrap:nowrap!important;margin-top:8px!important;gap:10px!important}
+  .rx-pl{flex-basis:auto!important;margin:0!important;display:inline-flex;align-items:center;gap:10px}
+  .rx-pl::after{content:"";width:1px;height:11px;background:rgba(20,38,59,.18)}
+}
+/* 電腦：小標和企業名稱之間留一點呼吸空間 */
+@media (min-width:901px){.rx-pl{margin-bottom:4px}}
+/* v24.5 產學合作的寫法：左邊先寫「跟誰」（企業名稱或 Logo），右邊寫「做什麼」
+   右邊最上面一行小字「產學合作 · 年份」，下面是合作主題和說明 → 讀起來就是「與台積電產學合作：設備預診斷與健康監控」 */
+.rx-topics li.rx-collab{grid-template-columns:200px 1fr!important;grid-template-rows:auto!important;column-gap:48px!important;align-items:center!important}
+.rx-who{grid-column:1;display:flex;align-items:center;min-height:44px;padding-right:32px;border-right:1px solid rgba(20,38,59,.1);align-self:stretch}
+.rx-who .rx-pn{font-size:22px;font-weight:700;letter-spacing:.08em;color:#121d29}
+.rx-who .rx-logo{max-width:150px!important;max-height:40px!important;object-position:left center}
+.rx-what{grid-column:2;display:flex;flex-direction:column;gap:6px}
+.rx-tag{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.14em;color:#8b95a1}
+.rx-tag i{font-style:normal;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#a3acb6}
+.rx-tag i::before{content:"";display:inline-block;width:14px;height:1px;margin-right:10px;vertical-align:middle;background:rgba(20,38,59,.25)}
+.rx-collab .rx-t{margin-top:2px}
+@media (max-width:900px){
+  .rx-topics li.rx-collab{grid-template-columns:1fr!important;row-gap:12px!important}
+  .rx-who{border-right:0;padding:0;min-height:0}
+  .rx-who .rx-pn{font-size:18px}
+  .rx-what{grid-column:1}
+}
+/* v24.6 左欄不再空：由上而下「產學合作」小標、企業名稱（或 Logo）、合作年份；右欄只放主題和說明 */
+.rx-topics li.rx-collab{grid-template-columns:190px 1fr!important;column-gap:44px!important}
+.rx-who{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:8px;padding-right:28px}
+.rx-who .rx-tag{font-size:11.5px;letter-spacing:.16em}
+.rx-who .rx-pn{font-size:21px;line-height:1.2}
+.rx-yr{font-size:12.5px;letter-spacing:.08em;color:#9aa3ad;font-variant-numeric:tabular-nums}
+.rx-what{gap:8px}
+.rx-collab .rx-t{margin-top:0}
+@media (max-width:900px){
+  .rx-who{flex-direction:row;flex-wrap:wrap;align-items:baseline!important;gap:4px 12px}
+  .rx-who .rx-tag{flex-basis:100%}
+  .rx-who .rx-pn{font-size:18px}
+}
+@media (max-width:900px){
+  .rx-topics li.rx-collab{grid-template-columns:1fr!important;row-gap:10px!important}
+  .rx-who{justify-content:flex-start!important;align-items:baseline!important;padding-right:0!important;border-right:0!important}
+  .rx-what{grid-column:1!important}
+}
+/* 手機：「產學合作｜台積電 2024–2026」一行小字，主題標題才是主角 */
+@media (max-width:900px){
+  .rx-who{flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
+  .rx-who .rx-tag{flex-basis:auto!important;display:inline-flex;align-items:center;gap:10px}
+  .rx-who .rx-tag::after{content:"";width:1px;height:11px;background:rgba(20,38,59,.2)}
+  .rx-who .rx-pn{font-size:14.5px!important;font-weight:600;letter-spacing:.06em;color:#2a3440}
+  .rx-who .rx-logo{max-height:24px!important}
+  .rx-yr{font-size:12px}
+}
 
 </style>
 </head>
@@ -3948,15 +4038,16 @@ function renderResearch(rows) {
       <span class="rx-name">${esc(d.name)}</span>
       ${d.en ? `<span class="rx-en">${esc(d.en)}</span>` : ""}
       ${d.intro ? `<span class="rx-lead">${esc(d.intro)}</span>` : ""}
-      <span class="rx-go"><span class="rx-go-t" data-more="${esc(more)}" data-less="${esc(less)}">${esc(more)}</span><i aria-hidden="true"></i></span>
+      <span class="rx-go"><span class="rx-go-t" data-t-open="${esc(more)}" data-t-close="${esc(less)}">${esc(more)}</span><i aria-hidden="true"></i></span>
     </button>`).join("")}
     <div class="rx-rail" aria-hidden="true"><span class="rx-ind"></span></div>
     ${RESEARCH.map((d, i) => `<div class="rx-detail" id="rsDetail${i}" role="region" aria-labelledby="rsCard${i}" style="--rc:${i % 2 ? "#c9566b" : "#2c6fb7"};--od:${50 + i};--om:${i * 2 + 1}" inert><div class="rx-detail-in">
       ${d.pics.length ? `<div class="rx-pics n${d.pics.length}">${d.pics.map((u, k) => `<figure style="--k:${k}"><img src="${esc(u)}" alt="${esc(d.name)} 照片 ${k + 1}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"></figure>`).join("")}</div>` : ""}
-      <ul class="rx-topics ${d.items.some((x) => x.p || x.l) ? "with-p" : "two"}">${d.items.map((x, k) => `<li style="--k:${k}">
-        <b class="rx-t">${esc(x.t)}</b>
-        ${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}
-        ${x.p || x.l || x.y ? `<div class="rx-p">${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")} 標誌" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}${x.p ? `<span class="rx-pn">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-years">${esc(x.y)}</span>` : ""}</div>` : ""}</li>`).join("")}</ul>
+      <ul class="rx-topics ${d.items.some((x) => x.p || x.l) ? "with-p" : "two"}">${d.items.map((x, k) => (x.p || x.l) ? `<li class="rx-collab" style="--k:${k}">
+        <div class="rx-who"><span class="rx-tag">${esc(T("研究｜合作標籤", "產學合作"))}</span>${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.classList.remove('sr');this.remove()">` : ""}${x.p ? `<span class="rx-pn${x.l ? " sr" : ""}">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-yr">${esc(x.y)}</span>` : ""}</div>
+        <div class="rx-what">
+        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</div></li>` : `<li style="--k:${k}">
+        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</li>`).join("")}</ul>
     </div></div>`).join("")}
   </div>`;
   if (!box.dataset.wired) {
@@ -3976,7 +4067,7 @@ function toggleResearch(i) {
   box.querySelectorAll(".rx-head").forEach((c) => {
     const on = c.dataset.r === open;
     c.classList.toggle("on", on); c.setAttribute("aria-expanded", on);
-    const t = c.querySelector(".rx-go-t"); if (t) t.textContent = on ? t.dataset.less : t.dataset.more;
+    const t = c.querySelector(".rx-go-t"); if (t) t.textContent = on ? t.dataset.tClose : t.dataset.tOpen;   // 不用 data-more：那是課程按鈕在用的名稱
   });
   box.querySelectorAll(".rx-detail").forEach((d, k) => { const on = String(k) === open; d.classList.toggle("on", on); d.inert = !on; });
   // 展開後，如果細項跑到畫面下方看不到，就輕輕捲過去
