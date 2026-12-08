@@ -1617,6 +1617,19 @@ section.sec.joined{padding-top:24px}
 /* 晶圓再明顯一點 */
 .rx-head .rs-art.wafer{opacity:.2}
 .has-open .rx-head:not(.on) .rs-art.wafer{opacity:.07}
+/* 選單文字不換行；選單項目放不下時（例如加了研究方向、論文），自動改成右上角的選單按鈕 */
+.navmenu a{white-space:nowrap}
+@media (min-width:1081px){
+  .header .container{max-width:1320px}
+  .navmenu a{padding:8px 10px;font-size:14.5px}
+  .navmenu a::after{left:10px;right:10px}
+}
+html.nav-compact .nav-toggle{display:block}
+html.nav-compact .navmenu{position:fixed;top:66px;left:0;right:0;flex-direction:column;gap:0;background:#fff;padding:8px 24px 20px;box-shadow:0 12px 24px rgba(38,53,68,.1);transform:translateY(-12px);opacity:0;pointer-events:none;transition:.25s}
+html.nav-compact .navmenu.open{transform:none;opacity:1;pointer-events:auto}
+html.nav-compact .navmenu a{padding:12px 0;border-bottom:1px solid var(--line)}
+html.nav-compact .navmenu a::after{display:none}
+html.nav-compact .navmenu a.active{color:var(--primary)}
 
 </style>
 </head>
@@ -3473,6 +3486,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (el) eegLive(el);
   setupChrome();
   setupInteractions();
+  // 選單放不下（項目變多或視窗變窄）就自動改用選單按鈕，避免文字被擠成兩行
+  const fitNav = () => {
+    const root = document.documentElement, nav = document.getElementById("navmenu"), bar = nav && nav.parentElement;
+    if (!nav || innerWidth <= 1080) { root.classList.remove("nav-compact"); return; }
+    root.classList.remove("nav-compact");
+    const logo = bar.querySelector(".logo"), need = (logo ? logo.offsetWidth : 0) + nav.scrollWidth + 48;
+    if (need > bar.clientWidth) root.classList.add("nav-compact");
+  };
+  fitNav(); addEventListener("resize", () => requestAnimationFrame(fitNav));
+  document.fonts && document.fonts.ready.then(fitNav);
+  new MutationObserver(fitNav).observe(document.getElementById("navmenu") || document.body, { subtree: true, attributes: true, attributeFilter: ["hidden", "style"], childList: true });
   // 研究方向先用網頁內建的內容畫出來（試算表有「研究」分頁時再換掉）
   try { const rd = document.getElementById("researchData"); if (rd) renderResearch(JSON.parse(rd.textContent)); } catch (e) { console.error(e); }
   // 所有分頁一開始就同時開始下載（下載不會卡畫面），後面各區塊輪流把內容放上去
