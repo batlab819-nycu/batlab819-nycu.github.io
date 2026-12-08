@@ -1773,6 +1773,28 @@ html.nav-compact .navmenu a.active{color:var(--primary)}
 /* 圓點對齊時間軸中線：一律用含框線的尺寸計算，空心點和實心點中心都在同一條線上 */
 .hist::before,.hist.now::before,.hist.now::after{box-sizing:border-box!important;width:10px!important;height:10px!important;left:-27px!important;top:35px!important}
 .hist:not(.now)::before{width:11px!important;height:11px!important;left:-27.5px!important;top:34.5px!important}
+/* v27 研究主題分「進行中」「過往研究」兩組 */
+.rx-group + .rx-group{margin-top:26px}
+.rx-gh{display:flex;align-items:center;gap:12px;margin:26px 0 0;font-size:12.5px;font-weight:600;letter-spacing:.16em;color:#5b6672}
+.rx-gh::after{content:"";flex:1;height:1px;background:rgba(20,38,59,.08)}
+.rx-group.past .rx-gh{color:#9aa3ad}
+.rx-group .rx-topics{padding-top:6px}
+/* 過往研究：整體淡一點 */
+.rx-topics.is-past .rx-t{color:#5b6672;font-weight:600}
+.rx-topics.is-past .rx-d{color:#8b95a1}
+.rx-topics.is-past li{padding:20px 0}
+.rx-detail-in{padding-left:14px!important;margin-left:-14px!important;padding-right:4px;margin-right:-4px}
+/* v28 論文、最新消息：先顯示前幾筆，下方「顯示更多」展開其餘 */
+.is-clamped .is-extra{display:none!important}
+.more-wrap{display:flex;justify-content:center;margin-top:34px}
+.more-btn{appearance:none;background:none;border:0;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:12px;padding:10px 4px 8px;position:relative;color:#2a3440;font-size:14.5px;font-weight:500;letter-spacing:.08em}
+.more-btn small{margin-left:10px;font-size:12.5px;letter-spacing:.04em;color:#9aa3ad}
+.more-btn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:.35;transform:scaleX(.35);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.more-btn:hover::after{transform:scaleX(1);opacity:.7}
+.more-btn i{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.more-btn:hover i{transform:translateY(0) rotate(45deg)}
+.more-btn.on i{transform:translateY(2px) rotate(-135deg)}
+.more-btn:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:4px}
 
 </style>
 </head>
@@ -2821,6 +2843,34 @@ async function renderNews() {
     </div>`;
   }).join("");
   watchAnim(el);
+  clampList(el, [...el.querySelectorAll(".news-item")], 4, "則");
+}
+
+/* ---------- 「顯示更多」：清單太長時只先顯示前幾筆 ----------
+   el＝清單外框；items＝每一筆；n＝先顯示幾筆；groups＝（選填）分組外框，組裡全部隱藏時整組一起藏 */
+function clampList(el, items, n, unit, groups) {
+  el.parentElement.querySelectorAll(":scope > .more-wrap").forEach((x) => x.remove());
+  if (items.length <= n) return;
+  items.forEach((it, i) => it.classList.toggle("is-extra", i >= n));
+  const syncGroups = () => (groups || []).forEach((g) => g.classList.toggle("is-extra", ![...g.querySelectorAll(".pub,.news-item")].some((x) => !x.classList.contains("is-extra"))));
+  syncGroups();
+  el.classList.add("is-clamped");
+  const wrap = document.createElement("div"); wrap.className = "more-wrap";
+  const rest = items.length - n;
+  const more = T("顯示更多按鈕", "顯示更多"), less = T("收合按鈕", "收合");
+  wrap.innerHTML = `<button type="button" class="more-btn" aria-expanded="false"><span>${esc(more)}</span><i aria-hidden="true"></i></button>`;
+  el.after(wrap);
+  const btn = wrap.querySelector("button");
+  btn.addEventListener("click", () => {
+    const open = el.classList.toggle("is-clamped") === false;
+    btn.setAttribute("aria-expanded", open);
+    btn.classList.toggle("on", open);
+    btn.querySelector("span").textContent = open ? less : more;
+    if (!open) {
+      const top = el.getBoundingClientRect().top;
+      if (top < 0) scrollBy({ top: top - 120, behavior: "smooth" });
+    } else el.querySelectorAll(".is-extra [data-anim], .is-extra[data-anim]").forEach((x) => x.classList.add("in", "aos-animate"));
+  });
 }
 
 /* ---------- 論文 ---------- */
@@ -2858,6 +2908,7 @@ async function renderPublications() {
     </div>`;
   }).join("");
   watchAnim(el);
+  clampList(el, [...el.querySelectorAll(".pub")], 5, "篇", [...el.querySelectorAll(".pub-year")]);
 }
 
 /* ---------- 聯絡資訊 ---------- */
@@ -4084,7 +4135,7 @@ function renderResearch(rows) {
     if (/成果|榮譽|里程碑/.test(c)) return;
     if (!by[c]) { by[c] = { name: c, intro: "", en: "", items: [], pics: [] }; cats.push(c); }
     if (!r["項目"]) { by[c].intro = r["說明"] || ""; by[c].en = r["補充"] || ""; by[c].pics = String(r["圖片"] || "").split(/[\n,，、;；\s]+/).map((u) => photoUrl(u.trim(), 1600)).filter(Boolean).slice(0, 3); }
-    else by[c].items.push({ t: r["項目"], d: r["說明"] || "", p: r["補充"] || "", l: photoUrl(r["Logo"] || r["logo"] || r["LOGO"], 300), y: String(r["合作期間"] || r["合作年份"] || "").trim().replace(/\s*[-~～－—]\s*/g, "–") });
+    else by[c].items.push({ t: r["項目"], d: r["說明"] || "", p: r["補充"] || "", l: photoUrl(r["Logo"] || r["logo"] || r["LOGO"], 300), y: String(r["合作期間"] || r["合作年份"] || "").trim().replace(/\s*[-~～－—]\s*/g, "–"), s: String(r["狀態"] || "").trim() });
   });
   RESEARCH = cats.map((c) => by[c]);
   if (!RESEARCH.length) { hideSection("research"); return; }
@@ -4102,11 +4153,7 @@ function renderResearch(rows) {
     <div class="rx-rail" aria-hidden="true"><span class="rx-ind"></span></div>
     ${RESEARCH.map((d, i) => `<div class="rx-detail" id="rsDetail${i}" role="region" aria-labelledby="rsCard${i}" style="--rc:${i % 2 ? "#c9566b" : "#2c6fb7"};--od:${50 + i};--om:${i * 2 + 1}" inert><div class="rx-detail-in">
       ${d.pics.length ? `<div class="rx-pics n${d.pics.length}">${d.pics.map((u, k) => `<figure style="--k:${k}"><img src="${esc(u)}" alt="${esc(d.name)} 照片 ${k + 1}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"></figure>`).join("")}</div>` : ""}
-      <ul class="rx-topics ${d.items.some((x) => x.p || x.l) ? "with-p" : "two"}">${d.items.map((x, k) => (x.p || x.l) ? `<li class="rx-collab" style="--k:${k}">
-        <div class="rx-who"><span class="rx-tag">${esc(T("研究｜合作標籤", "產學合作"))}</span>${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.classList.remove('sr');this.remove()">` : ""}${x.p ? `<span class="rx-pn${x.l ? " sr" : ""}">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-yr">${esc(x.y)}</span>` : ""}</div>
-        <div class="rx-what">
-        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</div></li>` : `<li style="--k:${k}">
-        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</li>`).join("")}</ul>
+      ${rxGroups(d.items)}
     </div></div>`).join("")}
   </div>`;
   if (!box.dataset.wired) {
@@ -4114,6 +4161,19 @@ function renderResearch(rows) {
     box.addEventListener("click", (e) => { const b = e.target.closest(".rx-head[data-r]"); if (b) toggleResearch(+b.dataset.r); });
   }
   showSection("research");
+}
+// 研究主題清單。試算表「狀態」欄填「進行中」的放在上面，其餘放在下面「過往研究」、顏色淡一點；
+// 整個分類都沒填狀態就不分組
+function rxGroups(items) {
+  const isNow = (x) => /進行|執行中|ongoing|now/i.test(x.s);
+  const list = (its, cls = "") => `<ul class="rx-topics ${cls} ${its.some((x) => x.p || x.l) ? "with-p" : "two"}">${its.map((x, k) => (x.p || x.l) ? `<li class="rx-collab" style="--k:${k}">
+        <div class="rx-who"><span class="rx-tag">${esc(T("研究｜合作標籤", "產學合作"))}</span>${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.classList.remove('sr');this.remove()">` : ""}${x.p ? `<span class="rx-pn${x.l ? " sr" : ""}">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-yr">${esc(x.y)}</span>` : ""}</div>
+        <div class="rx-what">
+        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</div></li>` : `<li style="--k:${k}">
+        <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</li>`).join("")}</ul>`;
+  if (!items.some((x) => x.s)) return list(items);
+  const now = items.filter(isNow), past = items.filter((x) => !isNow(x));
+  return `${now.length ? `<div class="rx-group now"><h4 class="rx-gh">${esc(T("研究｜進行中標題", "進行中"))}</h4>${list(now, "is-now")}</div>` : ""}${past.length ? `<div class="rx-group past"><h4 class="rx-gh">${esc(T("研究｜過往標題", "過往研究"))}</h4>${list(past, "is-past")}</div>` : ""}`;
 }
 function toggleResearch(i) {
   const box = document.getElementById("researchBody"), wrap = box.querySelector(".rx");
