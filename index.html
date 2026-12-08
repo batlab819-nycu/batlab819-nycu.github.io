@@ -1501,6 +1501,122 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
 /* v19.9 首頁介紹清空時，副標題和下面腦波線之間不要留一大塊空白 */
 .hero:has(.desc[hidden]){padding-bottom:clamp(56px,8vh,84px)}
 @media (max-width:700px){.hero:has(.desc[hidden]){padding-bottom:40px}}
+/* v24 研究方向（無外框版）
+   兩個主軸是並排的大字，中間一條細線分隔；點一欄，下方細線上的光點滑到那一欄，細項直接在頁面上展開 */
+section.sec.joined{padding-top:24px}
+#researchBody{position:relative}
+#researchBody::before{content:"";position:absolute;z-index:0;inset:-40px -80px -60px;pointer-events:none;
+  background:radial-gradient(36% 50% at 20% 30%,rgba(44,111,183,.14),transparent 70%),radial-gradient(34% 46% at 80% 26%,rgba(201,86,107,.12),transparent 70%);filter:blur(30px)}
+.rx{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--cols),1fr)}
+.rx-head{appearance:none;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;order:var(--od);
+  display:flex;flex-direction:column;align-items:flex-start;padding:22px 64px 46px 0;min-height:340px;overflow:hidden}
+.rx-head + .rx-head{padding-left:64px;border-left:1px solid rgba(20,38,59,.1)}
+.rx-head > span{position:relative;z-index:1}
+.rx-name{font-size:clamp(40px,4.6vw,60px);font-weight:700;letter-spacing:.06em;line-height:1.1;color:#121d29;transition:color .5s ease}
+.rx-en{margin-top:14px;font-style:italic;font-weight:700;font-size:16px;color:var(--sub);transition:color .5s ease}
+.rx-lead{margin-top:26px;max-width:24em;font-size:16px;line-height:1.95;color:#5b6672;text-wrap:pretty;transition:color .5s ease,filter .5s ease}
+.rx-go{margin-top:auto;padding-top:36px;display:inline-flex;align-items:center;gap:14px;font-size:14.5px;font-weight:600;letter-spacing:.04em;color:#2a3440}
+.rx-go i{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid rgba(20,38,59,.18);transition:background .35s ease,border-color .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rx-go i::before,.rx-go i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;margin:-.75px 0 0 -6px;border-radius:2px;background:currentColor;transition:background .35s ease}
+.rx-go i::after{transform:rotate(90deg)}
+.rx-head:hover .rx-go i{border-color:#16202b}
+.rx-head.on .rx-go i{background:#16202b;border-color:#16202b;transform:rotate(45deg);color:#fff}
+.rx-head:focus{outline:none}
+.rx-head:focus-visible .rx-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+/* 線條圖：放在每一欄的背景，很淡 */
+.rx-head .rs-art{position:absolute;z-index:0;pointer-events:none;fill:none}
+.rx-head .rs-art.wave{left:-4%;right:0;width:108%;bottom:92px;height:90px;opacity:.45}
+.rx-head .rs-art.wafer{right:24px;top:6px;width:220px;height:220px;stroke:var(--rc);opacity:.09}
+.rx-head .rs-art.wafer .rim{stroke-width:1.1}.rx-head .rs-art.wafer .edge{stroke-width:.5;stroke-dasharray:1.5 2.5}
+.rx-head .rs-art.wafer rect{fill:color-mix(in srgb,var(--rc) 14%,transparent);stroke:var(--rc);stroke-width:.45}
+/* 打開其中一欄時：另一欄退成淡灰 */
+.has-open .rx-head:not(.on) .rx-name{color:#c2c9d1}
+.has-open .rx-head:not(.on) .rx-en{color:#ccd2d9}
+.has-open .rx-head:not(.on) .rx-lead{color:#c2c9d1;filter:blur(1.5px)}
+.has-open .rx-head:not(.on) .rx-go{color:#b3bcc6}
+.has-open .rx-head:not(.on) .rs-art{opacity:.04}
+.has-open .rx-head:not(.on):hover .rx-name{color:#8f99a4}
+.rx-head .rs-art{transition:opacity .5s ease}
+/* 下方細線＋滑動光點 */
+.rx-rail{order:49;grid-column:1/-1;position:relative;height:1px;background:rgba(20,38,59,.12)}
+.rx-ind{position:absolute;top:-1px;height:3px;border-radius:3px;left:calc(var(--at,0) * 100% / var(--cols));width:calc(100% / var(--cols));
+  background:linear-gradient(90deg,transparent,var(--irc,#2c6fb7) 30%,var(--irc,#2c6fb7) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--irc,#2c6fb7) 55%,transparent);
+  opacity:0;transform:scaleX(.4);transition:left .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.has-open .rx-ind{opacity:1;transform:none}
+/* 細項：直接放在頁面上，沒有底框 */
+.rx-detail{order:var(--od);grid-column:1/-1;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+.rx-detail.on{grid-template-rows:1fr;opacity:1}
+.rx-detail-in{overflow:hidden;min-height:0}
+.rx-topics{list-style:none;margin:0;padding:18px 0 8px}
+.rx-topics li{display:grid;grid-template-columns:1fr auto;column-gap:48px;row-gap:6px;align-items:center;padding:26px 0;border-bottom:1px solid rgba(20,38,59,.08);
+  opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.rx-detail.on .rx-topics li{opacity:1;transform:none;transition-delay:calc(.12s + var(--k) * .05s)}
+.rx-topics li:last-child{border-bottom:0}
+.rx-t{grid-column:1;font-size:18px;font-weight:600;letter-spacing:.03em;color:#121d29}
+.rx-d{grid-column:1;margin:0;font-size:15px;line-height:1.85;color:#5b6672;text-wrap:pretty}
+.rx-p{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:12px}
+.rx-pn{font-size:14.5px;font-weight:600;letter-spacing:.04em;color:#2a3440}
+.rx-years{font-size:12.5px;letter-spacing:.06em;color:#9aa3ad;font-variant-numeric:tabular-nums}
+.rx-logo{display:block;max-width:104px;max-height:28px;width:auto;height:auto;object-fit:contain}
+@media (min-width:901px){
+  .rx-topics.two{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+  .rx-topics.two li{grid-template-columns:1fr;align-items:start;align-content:start}
+  .rx-topics.two li:nth-last-child(2):nth-child(odd){border-bottom:0}
+}
+@media (max-width:900px){
+  .rx{grid-template-columns:1fr}
+  .rx-head,.rx-detail{order:var(--om)}
+  .rx-head,.rx-head + .rx-head{padding:34px 0 34px;min-height:0;border-left:0;border-bottom:1px solid rgba(20,38,59,.12)}
+  .rx-head::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--rc);box-shadow:0 0 12px color-mix(in srgb,var(--rc) 55%,transparent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .rx-head.on::after{width:72px}
+  .rx-rail{display:none}
+  .rx-name{font-size:38px}
+  .rx-head .rs-art.wave{bottom:70px;height:60px}
+  .rx-head .rs-art.wafer{width:150px;height:150px;right:-20px;top:20px}
+  .rx-topics{padding:4px 0 10px}
+  .rx-topics li{grid-template-columns:1fr;padding:22px 0}
+  .rx-p{grid-column:1;grid-row:auto;margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){.rx-detail,.rx-topics li,.rx-ind{transition:none}}
+.rx-head .rs-art.wave{bottom:6px;height:64px;left:30%;width:70%;opacity:.4}
+@media (max-width:900px){.rx-head .rs-art.wave{bottom:4px;height:44px;left:35%;width:65%}}
+.rx-head .rs-art.wafer{top:64px}
+@media (max-width:900px){.rx-head .rs-art.wafer{top:56px}}
+.rx-head .rs-art.wave{bottom:40px}
+@media (max-width:900px){.rx-head .rs-art.wave{bottom:24px}}
+/* v24.1 研究方向照片：只在展開後出現，放在細項上方。
+   1 張＝電影寬幅；2 張＝一大一小；3 張＝左大右兩小。圓角、慢慢放大淡入，不加框 */
+.rx-pics{display:grid;gap:14px;margin:34px 0 6px;height:clamp(220px,32vw,420px)}
+.rx-pics.n1{grid-template-columns:1fr}
+.rx-pics.n2{grid-template-columns:1.6fr 1fr}
+.rx-pics.n3{grid-template-columns:1.6fr 1fr;grid-template-rows:1fr 1fr}
+.rx-pics.n3 figure:first-child{grid-row:1/3}
+.rx-pics figure{position:relative;margin:0;overflow:hidden;border-radius:22px;background:#eef2f6;
+  opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rx-detail.on .rx-pics figure{opacity:1;transform:none;transition-delay:calc(.1s + var(--k) * .08s)}
+.rx-pics img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.rx-detail.on .rx-pics img{transform:scale(1)}
+.rx-pics figure::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
+@media (max-width:700px){
+  .rx-pics{height:auto;gap:10px;margin:22px 0 0}
+  .rx-pics.n1,.rx-pics.n2,.rx-pics.n3{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .rx-pics figure{aspect-ratio:4/3;border-radius:16px}
+  .rx-pics figure:first-child{grid-column:1/-1;grid-row:auto!important;aspect-ratio:16/9}
+}
+@media (prefers-reduced-motion:reduce){.rx-pics figure,.rx-pics img{transition:none;transform:none}}
+/* v24.2 層級修正：主軸標題不再比「研究方向」大，回到一般小標的大小 */
+.rx-name{font-size:clamp(26px,2.4vw,32px)!important;letter-spacing:.05em}
+.rx-en{margin-top:10px;font-size:14.5px}
+.rx-lead{margin-top:18px}
+.rx-head{min-height:260px;padding-top:10px}
+.rx-head .rs-art.wafer{width:170px;height:170px;top:30px}
+@media (max-width:900px){.rx-name{font-size:26px!important}.rx-head .rs-art.wafer{width:130px;height:130px;top:26px}}
+/* 分頁列（教授、成員等）：手機可以左右滑，但不顯示捲軸 */
+.tabs{scrollbar-width:none;-ms-overflow-style:none;overflow-y:hidden}
+.tabs::-webkit-scrollbar{display:none;width:0;height:0}
+/* 晶圓再明顯一點 */
+.rx-head .rs-art.wafer{opacity:.2}
+.has-open .rx-head:not(.on) .rs-art.wafer{opacity:.07}
 
 </style>
 </head>
@@ -1530,6 +1646,7 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
     <nav class="navmenu" id="navmenu">
       <a href="#hero" data-key="選單｜首頁">首頁</a>
       <a href="#about" data-key="選單｜關於我們">關於我們</a>
+      <a href="#research" data-key="選單｜研究方向">研究方向</a>
       <a href="#advisor" data-key="選單｜指導教授">指導教授</a>
       <a href="#gallery" data-key="選單｜合照">合照</a>
       <a href="#team" data-key="選單｜成員">成員</a>
@@ -1550,7 +1667,7 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
   <div class="container">
     <h1 data-anim="zoom" data-key="首頁標題">歡迎來到 <span class="bat-word"><b>BAT</b><i>LAB</i></span></h1>
     <div class="sub" data-anim="fade-up" data-delay="100" data-key="首頁副標題">Brain and AI Tech Lab｜國立陽明交通大學 電控工程研究所</div>
-    <p class="desc" data-anim="fade-up" data-delay="200" data-key="首頁介紹">我們結合腦波訊號處理、機器學習與醫療器材開發，研究憂鬱症、失智症等腦疾病的輔助診斷，以及腦機介面的應用。</p>
+    <p class="desc" data-anim="fade-up" data-delay="200" data-key="首頁介紹" hidden></p>
   </div>
   <div class="eeg-wrap eeg-floor" data-anim="fade-up" data-delay="300"><canvas class="eeg-live" id="eegLive" aria-hidden="true"></canvas></div>
 </section>
@@ -1601,6 +1718,15 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
         <img decoding="async" class="hist-logo" src="data:image/webp;base64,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" alt="VSCLAB 標誌">
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ======= 研究方向 ======= -->
+<section class="sec" id="research">
+  <div class="container">
+    <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜研究方向">Research</span><h2 data-key="標題｜研究方向">研究方向</h2></div>
+    <script type="application/json" id="researchData">[{"分類": "智慧醫療", "項目": "", "說明": "用腦波與機器學習，為腦疾病找出客觀、快速的輔助診斷，並把腦機介面帶進復健與溝通。", "補充": "Smart Healthcare", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "躁鬱症與憂鬱症鑑別", "說明": "以情緒誘發的腦波特徵，區分雙極性與單極性憂鬱症。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "失智症輔助診斷", "說明": "任務誘發腦電搭配機器學習，開發方法並進行多中心驗證。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "輕度認知障礙早期偵測", "說明": "從休息態腦波功率與認知任務，及早發現認知退化。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "ADHD 輔助診斷", "說明": "以認知任務與注意力相關腦波，建立兒童注意力不足的客觀指標。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "漸凍症溝通與控制", "說明": "運動想像腦機介面，讓病友用腦波溝通、操作開關。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧醫療", "項目": "高齡衰弱復健", "說明": "多功能腦機介面，協助長者回復與維持行動能力。", "補充": "", "Logo": "", "合作期間": ""}, {"分類": "智慧製造", "項目": "", "說明": "把 AI 與數據科學帶進半導體與光電製程，與業界共同開發、直接落地。", "補充": "Smart Manufacturing", "Logo": "", "合作期間": ""}, {"分類": "智慧製造", "項目": "設備預診斷與健康監控", "說明": "可跨機台使用的通用型 AI 模組。", "補充": "台積電", "Logo": "", "合作期間": "2024-2026"}, {"分類": "智慧製造", "項目": "面板封裝製程預診斷", "說明": "製程異常預警與 AI 輔助決策。", "補充": "友達光電", "Logo": "", "合作期間": ""}, {"分類": "智慧製造", "項目": "VR 專注力訓練", "說明": "腦聯網多人線上 VR 遊戲，用於 ADHD 兒童的專注力訓練。", "補充": "聯想", "Logo": "", "合作期間": ""}]</script>
+    <div class="research" id="researchBody"><div class="rs-pillars n2"><div class="rs-pillar"><span class="rs-top"><span class="rs-name">智慧醫療</span><span class="rs-en">Smart Healthcare</span></span><span class="rs-lead">用腦波與機器學習，為腦疾病找出客觀、快速的輔助診斷，並把腦機介面帶進復健與溝通。</span></div><div class="rs-pillar"><span class="rs-top"><span class="rs-name">智慧製造</span><span class="rs-en">Smart Manufacturing</span></span><span class="rs-lead">把 AI 與數據科學帶進半導體與光電製程，與業界共同開發、直接落地。</span></div></div></div>
   </div>
 </section>
 
@@ -1680,7 +1806,7 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
   <div class="container">
     <div class="sec-head" data-anim="fade-up"><span class="sec-en" aria-hidden="true" data-key="英文標題｜課程介紹">Courses</span><h2 data-key="標題｜課程介紹">課程介紹</h2></div>
     <div class="courses" id="courseList">
-      <div class="course" data-anim="fade-up" data-time="R34n" data-term="下學期" data-cat="研究所" data-unit="電控所" data-link="">
+      <div class="course" data-anim="fade-up" data-time="T567" data-term="下學期" data-cat="研究所" data-unit="電控所" data-link="">
         <span class="course-term">下學期</span><h3>計算神經科學</h3>
         <p>透過基礎知識、論文研讀與專題實作，理解跨領域的神經科學與腦機介面研究，並能自己動手做。</p>
         <div class="more"><ol><li>基礎知識（6 週）：腦電圖量測與處理、常用腦波特徵與資料收集流程</li><li>論文研讀（4 週）：計算神經科學與腦機介面的近期論文</li><li>專題實作（6 週）：自訂題目，分析腦波資料並提出方法，期末報告</li><li>評分：心得報告 10%、作業 30%、論文研讀報告 20%、每週專題進度 20%、期末專題報告 20%</li></ol></div>
@@ -1745,7 +1871,7 @@ html.fx .hero .container,html.fx.hscroll .hero .container{will-change:transform,
       </div>
       <div>
         <h4 data-key="頁尾｜網站導覽標題">網站導覽</h4>
-        <ul><li><a href="#about" data-key="選單｜關於我們">關於我們</a></li><li><a href="#advisor" data-key="選單｜指導教授">指導教授</a></li><li><a href="#team" data-key="選單｜成員">成員</a></li><li><a href="#news" data-key="選單｜最新消息">最新消息</a></li></ul>
+        <ul><li><a href="#about" data-key="選單｜關於我們">關於我們</a></li><li><a href="#research" data-key="選單｜研究方向">研究方向</a></li><li><a href="#advisor" data-key="選單｜指導教授">指導教授</a></li><li><a href="#team" data-key="選單｜成員">成員</a></li><li><a href="#news" data-key="選單｜最新消息">最新消息</a></li></ul>
       </div>
       <div>
         <h4 data-key="頁尾｜聯絡資訊標題">聯絡資訊</h4>
@@ -2159,10 +2285,12 @@ const setHidden = (el, h) => { if (el) el.hidden = h; };
 async function applySheetContent() {
   const id = await sheetId();
   if (!id) return;
-  const [base, photos, history, pi, courses, faq] = await Promise.all([
+  const [base, photos, history, pi, courses, faq, research] = await Promise.all([
     tryTab(id, "基本資料", "欄位"), tryTab(id, "合照", "照片"), tryTab(id, "前身", "名稱"),
     tryTab(id, "教授", "分類"), tryTab(id, "課程", "課程名稱"), tryTab(id, "常見問題", "問題"),
+    tryTab(id, "研究", "分類"),
   ]);
+  if (research) renderResearch(research);
 
   // 基本資料：欄位 / 內容。有這一列但內容清空 → 網頁上那一項隱藏；整列刪掉 → 用網頁內建的文字
   if (base) {
@@ -2172,6 +2300,7 @@ async function applySheetContent() {
       if (!(k in SETTINGS)) return;
       const v = SETTINGS[k];
       if (!v) { el.hidden = true; return; }   // 內容清空 → 不顯示
+      el.hidden = false;
       if (k === "首頁標題" && v.includes("BATLAB")) el.innerHTML = esc(v).replace("BATLAB", '<span class="bat-word"><b>BAT</b><i>LAB</i></span>');
       else el.textContent = v;
     });
@@ -2377,8 +2506,12 @@ function showSection(id) {
 }
 // 可見的區塊依序白底、淺灰底交錯
 function stripe() {
-  [...document.querySelectorAll("main > section.sec")].filter((s) => !s.hidden)
-    .forEach((s, i) => s.classList.toggle("soft", i % 2 === 1));
+  // 研究方向和關於我們用同一個底色（當成同一段），後面再繼續白、灰交錯
+  let i = 0, prev = null;
+  [...document.querySelectorAll("main > section.sec")].filter((s) => !s.hidden).forEach((s) => {
+    if (s.id === "research" && prev && prev.id === "about") { s.classList.toggle("soft", prev.classList.contains("soft")); s.classList.add("joined"); prev = s; return; }
+    s.classList.toggle("soft", i++ % 2 === 1); prev = s;
+  });
 }
 
 /* ---------- 合照幻燈片 ---------- */
@@ -3340,8 +3473,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (el) eegLive(el);
   setupChrome();
   setupInteractions();
+  // 研究方向先用網頁內建的內容畫出來（試算表有「研究」分頁時再換掉）
+  try { const rd = document.getElementById("researchData"); if (rd) renderResearch(JSON.parse(rd.textContent)); } catch (e) { console.error(e); }
   // 所有分頁一開始就同時開始下載（下載不會卡畫面），後面各區塊輪流把內容放上去
-  sheetId().then((id) => { if (id) ["基本資料", "合照", "前身", "教授", "課程", "常見問題", ...Object.values(SHEET_TABS)].forEach((t) => loadSheet(id, t).catch(() => {})); });
+  sheetId().then((id) => { if (id) ["基本資料", "合照", "前身", "教授", "課程", "常見問題", "研究", ...Object.values(SHEET_TABS)].forEach((t) => loadSheet(id, t).catch(() => {})); });
   // 先套用試算表的文字（最多等 4 秒），再啟動動畫和數字
   await Promise.race([applySheetContent().catch((e) => console.error(e)), new Promise((r) => setTimeout(r, 4000))]);
   // 後面的工作分成幾小段，每段之間讓瀏覽器先畫一格畫面，開場的大腦動畫才不會被一大段工作卡住
@@ -3593,7 +3728,8 @@ function renderTimetable(C, slots) {
 }
 
 /* ---------- 課程介紹側欄（點課表上的課打開） ---------- */
-function openCourse(C, slots, c, from) {
+// 右側滑出的側欄（課程、研究方向共用）
+function getDrawer() {
   let dw = document.getElementById("courseDrawer");
   if (!dw) {
     dw = document.createElement("div");
@@ -3604,6 +3740,11 @@ function openCourse(C, slots, c, from) {
     dw.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeCourse(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape" && dw.classList.contains("open")) closeCourse(); });
   }
+  return dw;
+}
+function openCourse(C, slots, c, from) {
+  const dw = getDrawer();
+  dw.classList.remove("is-research");
   const r = C[c], col = CC[c % CC.length], more = paras(r["詳細內容"]), link = safeUrl(r["連結"]);
   const unit = [r["學期"], r["開課單位"], r["類別"]].filter(Boolean).map(esc).join("　"), when = slotText(slots[c]);
   dw.style.setProperty("--cc", col[1]); dw.style.setProperty("--cb", col[0]);
@@ -3727,6 +3868,98 @@ function appleFx() {
   window.addEventListener("scroll", req, { passive: true });
   window.addEventListener("resize", req);
   frame();
+}
+
+/* ---------- 研究方向 ----------
+   試算表「研究」分頁：分類 / 項目 / 說明 / 補充
+   - 項目留空的那一列＝這個分類的介紹（說明＝一句話介紹，補充＝英文名稱）
+   - 其他列＝研究題目（補充＝合作單位，可留空；Logo＝合作企業標誌的圖片連結；合作期間＝例如 2024-2026，都可留空）
+ */
+let RESEARCH = [];
+// 卡片底部的淡淡線條圖：醫療＝腦波，製造＝晶圓
+function rsArt(name) {
+  if (/製造|製程|半導體|工業/.test(name)) {
+    // 真實晶圓：圓形＋底部定位缺口（notch），晶粒是長方形格子，只畫完整落在有效區內的晶粒
+    const R = 96, C = 100, E = 90, W = 13, H = 9.5, G = 1.6, dies = [];
+    for (let y = -E; y < E; y += H + G) for (let x = -E; x < E; x += W + G) {
+      const xs = [x, x + W], ys = [y, y + H];
+      if (xs.every((u) => ys.every((v) => u * u + v * v <= E * E))) dies.push(`<rect x="${(C + x).toFixed(1)}" y="${(C + y).toFixed(1)}" width="${W}" height="${H}" rx=".8"/>`);
+    }
+    const nA = Math.asin(5 / R), p1 = [C + R * Math.sin(nA), C + R * Math.cos(nA)], p2 = [C - R * Math.sin(nA), C + R * Math.cos(nA)];
+    const rim = `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)} A${R} ${R} 0 1 0 ${p2[0].toFixed(2)} ${p2[1].toFixed(2)} L${C} ${C + R - 6} Z`;
+    return `<svg class="rs-art wafer" viewBox="0 0 200 200" aria-hidden="true"><path class="rim" d="${rim}"/><circle class="edge" cx="${C}" cy="${C}" r="${E + 2.5}"/>${dies.join("")}</svg>`;
+  }
+  let d = "M0 60", s = 11;
+  for (let x = 4; x <= 400; x += 4) {
+    s = (s * 9301 + 49297) % 233280; const r = s / 233280 - 0.5;
+    const spike = Math.abs(x - 248) < 8 ? (x < 248 ? -34 : 26) : 0;
+    d += ` L${x} ${(60 + Math.sin(x * 0.07) * 9 + Math.sin(x * 0.19) * 5 + r * 12 + spike).toFixed(1)}`;
+  }
+  const gid = "rsFade" + (rsArt.n = (rsArt.n || 0) + 1);
+  return `<svg class="rs-art wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" style="stop-color:var(--rc);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--rc);stop-opacity:.9"/><stop offset=".75" style="stop-color:var(--rc);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--rc);stop-opacity:0"/></linearGradient></defs><path d="${d}" stroke="url(#${gid})" vector-effect="non-scaling-stroke"/></svg>`;
+}
+/* 試算表「研究」分頁：分類 / 項目 / 說明 / 補充
+   - 項目留空的那一列＝這個分類的介紹（說明＝一句話介紹，補充＝英文名稱）
+   - 其他列＝研究題目（補充＝合作單位，可留空；Logo＝合作企業標誌的圖片連結；合作期間＝例如 2024-2026，都可留空）
+   網頁上只放各分類的大卡片，點進去從右邊滑出細項 */
+function renderResearch(rows) {
+  const box = document.getElementById("researchBody");
+  if (!box) return;
+  const by = {}, cats = [];
+  rows.filter((r) => r["分類"] && (r["項目"] || r["說明"])).forEach((r) => {
+    const c = String(r["分類"]).trim();
+    if (/成果|榮譽|里程碑/.test(c)) return;
+    if (!by[c]) { by[c] = { name: c, intro: "", en: "", items: [], pics: [] }; cats.push(c); }
+    if (!r["項目"]) { by[c].intro = r["說明"] || ""; by[c].en = r["補充"] || ""; by[c].pics = String(r["圖片"] || "").split(/[\n,，、;；\s]+/).map((u) => photoUrl(u.trim(), 1600)).filter(Boolean).slice(0, 3); }
+    else by[c].items.push({ t: r["項目"], d: r["說明"] || "", p: r["補充"] || "", l: photoUrl(r["Logo"] || r["logo"] || r["LOGO"], 300), y: String(r["合作期間"] || r["合作年份"] || "").trim().replace(/\s*[-~～－—]\s*/g, "–") });
+  });
+  RESEARCH = cats.map((c) => by[c]);
+  if (!RESEARCH.length) { hideSection("research"); return; }
+  const more = T("研究｜查看按鈕", "查看研究主題"), less = T("研究｜收合按鈕", "收合");
+  const n = RESEARCH.length, cols = Math.min(n, 3);
+  // 沒有外框：主軸是兩欄大字，中間一條細線分隔；點一欄 → 下方一條細線上的光點滑到那一欄，細項在下面展開
+  box.innerHTML = `<div class="rx" style="--cols:${cols}">
+    ${RESEARCH.map((d, i) => `<button type="button" class="rx-head" id="rsCard${i}" data-r="${i}" data-anim="fade-up" data-delay="${i * 120}" style="--rc:${i % 2 ? "#c9566b" : "#2c6fb7"};--od:${i};--om:${i * 2}" aria-expanded="false" aria-controls="rsDetail${i}">
+      ${rsArt(d.name)}
+      <span class="rx-name">${esc(d.name)}</span>
+      ${d.en ? `<span class="rx-en">${esc(d.en)}</span>` : ""}
+      ${d.intro ? `<span class="rx-lead">${esc(d.intro)}</span>` : ""}
+      <span class="rx-go"><span class="rx-go-t" data-more="${esc(more)}" data-less="${esc(less)}">${esc(more)}</span><i aria-hidden="true"></i></span>
+    </button>`).join("")}
+    <div class="rx-rail" aria-hidden="true"><span class="rx-ind"></span></div>
+    ${RESEARCH.map((d, i) => `<div class="rx-detail" id="rsDetail${i}" role="region" aria-labelledby="rsCard${i}" style="--rc:${i % 2 ? "#c9566b" : "#2c6fb7"};--od:${50 + i};--om:${i * 2 + 1}" inert><div class="rx-detail-in">
+      ${d.pics.length ? `<div class="rx-pics n${d.pics.length}">${d.pics.map((u, k) => `<figure style="--k:${k}"><img src="${esc(u)}" alt="${esc(d.name)} 照片 ${k + 1}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"></figure>`).join("")}</div>` : ""}
+      <ul class="rx-topics ${d.items.some((x) => x.p || x.l) ? "with-p" : "two"}">${d.items.map((x, k) => `<li style="--k:${k}">
+        <b class="rx-t">${esc(x.t)}</b>
+        ${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}
+        ${x.p || x.l || x.y ? `<div class="rx-p">${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")} 標誌" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}${x.p ? `<span class="rx-pn">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-years">${esc(x.y)}</span>` : ""}</div>` : ""}</li>`).join("")}</ul>
+    </div></div>`).join("")}
+  </div>`;
+  if (!box.dataset.wired) {
+    box.dataset.wired = 1;
+    box.addEventListener("click", (e) => { const b = e.target.closest(".rx-head[data-r]"); if (b) toggleResearch(+b.dataset.r); });
+  }
+  showSection("research");
+}
+function toggleResearch(i) {
+  const box = document.getElementById("researchBody"), wrap = box.querySelector(".rx");
+  const open = wrap.dataset.open === String(i) ? "" : String(i);
+  wrap.dataset.open = open;
+  wrap.classList.toggle("has-open", open !== "");
+  wrap.style.setProperty("--at", open === "" ? 0 : +open);
+  const head = open === "" ? null : document.getElementById("rsCard" + open);
+  if (head) wrap.style.setProperty("--irc", head.style.getPropertyValue("--rc"));
+  box.querySelectorAll(".rx-head").forEach((c) => {
+    const on = c.dataset.r === open;
+    c.classList.toggle("on", on); c.setAttribute("aria-expanded", on);
+    const t = c.querySelector(".rx-go-t"); if (t) t.textContent = on ? t.dataset.less : t.dataset.more;
+  });
+  box.querySelectorAll(".rx-detail").forEach((d, k) => { const on = String(k) === open; d.classList.toggle("on", on); d.inert = !on; });
+  // 展開後，如果細項跑到畫面下方看不到，就輕輕捲過去
+  if (open !== "") setTimeout(() => {
+    const d = document.getElementById("rsDetail" + open), r = d.getBoundingClientRect();
+    if (r.top > innerHeight * 0.72) scrollBy({ top: Math.min(r.top - innerHeight * 0.35, r.height), behavior: "smooth" });
+  }, 320);
 }
 
 </script>
