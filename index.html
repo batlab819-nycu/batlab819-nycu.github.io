@@ -10,7 +10,7 @@
    ID 是試算表網址中 /d/ 和 /edit 中間的那一串。
    留空的話，網站會顯示這個檔案內建的資料。
    ========================================================== */
-const SHEET_ID = "1kJTVOYjPMOz6lrNoYXm02eXDD0RrVmTX";
+const SHEET_ID = "114aAgb1K-DeZ0Ba7F0sqEvuF_dVe10yW";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
@@ -2429,6 +2429,52 @@ function photoUrl(v, w = 600) {
   return v;
 }
 
+// Logo 去背：雲端硬碟縮圖常把透明背景變成黑色（或白色）。
+// 另外用可跨網域的方式載入一份，從四周邊緣把跟背景同色的像素變透明，再換回去；做不到就保留原圖。
+function cleanLogo(img) {
+  if (!img || img.dataset.cleaned) return;
+  img.dataset.cleaned = "1";
+  const src = img.currentSrc || img.src;
+  if (!src || src.startsWith("data:")) return;
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.referrerPolicy = "no-referrer";
+  im.onload = () => {
+    try {
+      const w = im.naturalWidth, h = im.naturalHeight;
+      if (!w || !h || w * h > 4e6) return;
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, w, h), a = d.data;
+      const px = (x, y) => (y * w + x) * 4;
+      const corners = [px(0, 0), px(w - 1, 0), px(0, h - 1), px(w - 1, h - 1)];
+      if (corners.every((i) => a[i + 3] < 20)) return;            // 本來就是透明背景
+      const bg = [0, 1, 2].map((k) => corners.reduce((s, i) => s + a[i + k], 0) / 4);
+      const dist = (i) => Math.max(Math.abs(a[i] - bg[0]), Math.abs(a[i + 1] - bg[1]), Math.abs(a[i + 2] - bg[2]));
+      const T1 = 38, T2 = 90, seen = new Uint8Array(w * h), q = [];
+      for (let x = 0; x < w; x++) q.push(x, (h - 1) * w + x);
+      for (let y = 0; y < h; y++) q.push(y * w, y * w + w - 1);
+      while (q.length) {
+        const p = q.pop();
+        if (seen[p]) continue;
+        seen[p] = 1;
+        const i = p * 4, dd = dist(i);
+        if (dd > T2) continue;
+        a[i + 3] = dd <= T1 ? 0 : Math.round(a[i + 3] * (dd - T1) / (T2 - T1));   // 邊緣柔和過渡
+        if (dd > T1) continue;
+        const x = p % w, y = (p / w) | 0;
+        if (x > 0) q.push(p - 1); if (x < w - 1) q.push(p + 1);
+        if (y > 0) q.push(p - w); if (y < h - 1) q.push(p + w);
+      }
+      g.putImageData(d, 0, 0);
+      img.src = c.toDataURL("image/png");
+      img.classList.add("is-cleaned");
+    } catch (e) { /* 圖片不允許讀取像素就維持原樣 */ }
+  };
+  im.src = src;
+}
+
 function normDate(v) {
   const m = String(v || "").trim().match(/^(\d{4})(?:[\/.\-](\d{1,2}))?(?:[\/.\-](\d{1,2}))?/);
   if (!m) return String(v || "");
@@ -2720,7 +2766,7 @@ async function applySheetContent() {
         const link = document.getElementById("vnLink"), url = safeUrl(v["網址"]);
         if (url && /^https?:/i.test(url)) { link.href = url; link.hidden = false; } else link.hidden = true;
         const logo = document.getElementById("vnLogo"), lu = v["Logo"] ? photoUrl(v["Logo"]) : "";
-        if (lu) { logo.referrerPolicy = "no-referrer"; logo.onload = () => { logo.hidden = false; }; logo.onerror = () => { logo.hidden = true; }; logo.src = lu; } else logo.hidden = true;
+        if (lu) { logo.referrerPolicy = "no-referrer"; logo.onload = () => { logo.hidden = false; cleanLogo(logo); }; logo.onerror = () => { logo.hidden = true; }; logo.src = lu; } else logo.hidden = true;
         // 照片：最多 3 張，用逗號分隔；第一張大圖，其餘排在下面
         const pics = String(v["照片"] || "").split(/[,，\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 3).map((x) => photoUrl(x, 1400)).filter(Boolean);
         const ph = document.getElementById("vnPhotos");
@@ -4322,7 +4368,7 @@ function renderResearch(rows) {
 function rxGroups(items) {
   const isNow = (x) => /進行|執行中|ongoing|now/i.test(x.s);
   const list = (its, cls = "") => `<ul class="rx-topics ${cls} ${its.some((x) => x.p || x.l) ? "with-p" : "two"}">${its.map((x, k) => (x.p || x.l) ? `<li class="rx-collab" style="--k:${k}">
-        <div class="rx-who"><span class="rx-tag">${esc(T("研究｜合作標籤", "產學合作"))}</span>${x.l ? `<img class="rx-logo" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.classList.remove('sr');this.remove()">` : ""}${x.p ? `<span class="rx-pn${x.l ? " sr" : ""}">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-yr">${esc(x.y)}</span>` : ""}</div>
+        <div class="rx-who"><span class="rx-tag">${esc(T("研究｜合作標籤", "產學合作"))}</span>${x.l ? `<img class="rx-logo" onload="cleanLogo(this)" src="${esc(x.l)}" alt="${esc(x.p || "合作企業")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.nextElementSibling&&this.nextElementSibling.classList.remove('sr');this.remove()">` : ""}${x.p ? `<span class="rx-pn${x.l ? " sr" : ""}">${esc(x.p)}</span>` : ""}${x.y ? `<span class="rx-yr">${esc(x.y)}</span>` : ""}</div>
         <div class="rx-what">
         <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</div></li>` : `<li style="--k:${k}">
         <b class="rx-t">${esc(x.t)}</b>${x.d ? `<p class="rx-d">${esc(x.d)}</p>` : ""}</li>`).join("")}</ul>`;
