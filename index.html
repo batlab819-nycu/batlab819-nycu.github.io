@@ -1720,6 +1720,59 @@ html.nav-compact .navmenu a.active{color:var(--primary)}
   .rx-who .rx-logo{max-height:24px!important}
   .rx-yr{font-size:12px}
 }
+/* v25.1 BATLAB 的流光：BAT（藍）、LAB（紅）顏色維持各自原本的漸層，
+   但流動的亮光對齊成同一道，從 BAT 一路滑到 LAB（LAB 的背景位置往左偏移 BAT 的寬度） */
+.hero h1 .bat-word i,.header .logo b span{animation-name:batFlowOff!important}
+@keyframes batFlowOff{from{background-position:calc(0px - var(--off,0px)) 0}to{background-position:calc(4em - var(--off,0px)) 0}}
+/* 一次只有一道光：漸層週期拉長到 14em（比整個 BATLAB 還寬），光從 B 一路掃到 B 再重來 */
+.hero h1 .bat-word b,.hero h1 .bat-word i,.header .logo b,.header .logo b span{background-size:14em 100%!important;animation-name:batSweep!important;animation-duration:5s!important;animation-timing-function:linear!important}
+.hero h1 .bat-word b,.header .logo b{background-image:linear-gradient(90deg,#0b4f82 0%,#0f6bb3 38%,#5fb8f0 50%,#0f6bb3 62%,#0b4f82 100%)!important}
+.hero h1 .bat-word i,.header .logo b span{background-image:linear-gradient(90deg,#b8394f 0%,#d65a6e 38%,#f7a3b1 50%,#d65a6e 62%,#b8394f 100%)!important}
+@keyframes batSweep{from{background-position:calc(7em - var(--off,0px)) 0}to{background-position:calc(-7em - var(--off,0px)) 0}}
+@media (prefers-reduced-motion:reduce){.hero h1 .bat-word b,.hero h1 .bat-word i,.header .logo b,.header .logo b span{animation:none!important}}
+.hero h1 .bat-word b,.header .logo b{background-image:linear-gradient(90deg,#0b4f82 0%,#0f6bb3 43%,#6cc0f3 50%,#0f6bb3 57%,#0b4f82 100%)!important}
+.hero h1 .bat-word i,.header .logo b span{background-image:linear-gradient(90deg,#b8394f 0%,#d65a6e 43%,#f8aab7 50%,#d65a6e 57%,#b8394f 100%)!important}
+@keyframes batSweep{from{background-position:calc(-7em - var(--off,0px)) 0}to{background-position:calc(7em - var(--off,0px)) 0}}
+/* v26 「現在」的實驗室卡片：拿掉生硬的藍框，改成霧面玻璃＋一道由藍到紅的細光邊，右側 Logo 後面一團柔光 */
+.hist.now,.hist.now:hover{position:relative;overflow:hidden;border-color:transparent!important;border-radius:22px;
+  background:radial-gradient(60% 120% at 100% 50%,rgba(17,114,183,.10),transparent 60%),linear-gradient(135deg,rgba(255,255,255,.96) 0%,rgba(245,249,253,.9) 100%)!important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,38,59,.04),0 24px 48px -28px rgba(17,114,183,.35),0 10px 24px -18px rgba(201,86,107,.25)!important}
+.hist.now::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(17,114,183,.65),rgba(17,114,183,.12) 35%,rgba(255,255,255,.6) 55%,rgba(201,86,107,.18) 75%,rgba(201,86,107,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.hist.now > *{position:relative;z-index:1}
+.hist .now-logo.logo-anim{filter:drop-shadow(0 10px 18px rgba(17,114,183,.22))}
+/* v26.1 簡約版：純白底、一條很淡的細框、一層柔和陰影，不加光邊與光暈 */
+.hist.now,.hist.now:hover{background:#fff!important;border:1px solid rgba(20,38,59,.09)!important;
+  box-shadow:0 1px 2px rgba(20,38,59,.04),0 16px 36px -24px rgba(20,38,59,.22)!important}
+.hist.now::after{content:none!important;display:none!important}
+.hist .now-logo.logo-anim{filter:none}
+.hist.now,.hist.now:hover{overflow:visible!important}
+/* v26.2 時間軸圓點：其他年代是小而細的空心點；「現在」是一顆有立體光澤的藍點，外圍一圈淡淡的水波慢慢擴散 */
+.hist::before{width:10px!important;height:10px!important;left:-27px!important;top:35px!important;border:1.5px solid #b7c6d5!important;background:#fff!important;box-shadow:0 0 0 3px #fff!important}
+.hist.now::before{width:12px!important;height:12px!important;left:-28px!important;top:34px!important;border:0!important;
+  background:radial-gradient(circle at 34% 30%,#8fd0ff 0%,#2a86cf 38%,#0f5f9e 100%)!important;
+  box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(17,114,183,.22),0 4px 10px rgba(17,114,183,.35)!important;animation:none!important}
+.hist.now::after{content:""!important;display:block!important;position:absolute;left:-28px;top:34px;width:12px;height:12px;border-radius:50%;
+  border:1px solid rgba(17,114,183,.55);pointer-events:none;animation:nowRipple 3.2s cubic-bezier(.2,.7,.3,1) infinite;
+  -webkit-mask:none!important;mask:none!important;background:none!important;padding:0!important;inset:auto!important}
+@keyframes nowRipple{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(2.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hist.now::after{animation:none;opacity:0}}
+.hist.now::after{inset:auto!important;left:-28px!important;top:34px!important;right:auto!important;bottom:auto!important;width:12px!important;height:12px!important}
+.hist.now::before{background:radial-gradient(circle at 38% 34%,#5aa9e6 0%,#1a72b8 55%,#0f5f9e 100%)!important}
+/* v26.3 圓點回到扁平簡約：不要光澤、不要水波 */
+.hist.now::after{content:none!important;display:none!important;animation:none!important}
+.hist.now::before{width:10px!important;height:10px!important;left:-27px!important;top:35px!important;background:var(--primary,#1172b7)!important;border:0!important;
+  box-shadow:0 0 0 4px #fff,0 0 0 5px rgba(17,114,183,.28)!important}
+.hist::before{width:9px!important;height:9px!important;left:-26.5px!important;top:35.5px!important;border:1px solid #b7c6d5!important}
+/* 水波加回來（圓點本身維持扁平） */
+.hist.now::after{content:""!important;display:block!important;position:absolute!important;inset:auto!important;left:-27px!important;top:35px!important;width:10px!important;height:10px!important;
+  border-radius:50%;border:1px solid rgba(17,114,183,.5);background:none!important;pointer-events:none;-webkit-mask:none!important;mask:none!important;padding:0!important;
+  animation:nowRipple 3.2s cubic-bezier(.2,.7,.3,1) infinite!important}
+@media (prefers-reduced-motion:reduce){.hist.now::after{animation:none!important;opacity:0}}
+/* 圓點對齊時間軸中線：一律用含框線的尺寸計算，空心點和實心點中心都在同一條線上 */
+.hist::before,.hist.now::before,.hist.now::after{box-sizing:border-box!important;width:10px!important;height:10px!important;left:-27px!important;top:35px!important}
+.hist:not(.now)::before{width:11px!important;height:11px!important;left:-27.5px!important;top:34.5px!important}
 
 </style>
 </head>
@@ -2404,7 +2457,7 @@ async function applySheetContent() {
       const v = SETTINGS[k];
       if (!v) { el.hidden = true; return; }   // 內容清空 → 不顯示
       el.hidden = false;
-      if (k === "首頁標題" && v.includes("BATLAB")) el.innerHTML = esc(v).replace("BATLAB", '<span class="bat-word"><b>BAT</b><i>LAB</i></span>');
+      if (k === "首頁標題" && v.includes("BATLAB")) { el.innerHTML = esc(v).replace("BATLAB", '<span class="bat-word"><b>BAT</b><i>LAB</i></span>'); requestAnimationFrame(() => el.querySelectorAll(".bat-word i").forEach((i) => i.style.setProperty("--off", i.previousElementSibling.getBoundingClientRect().width + "px"))); }
       else el.textContent = v;
     });
     if (SETTINGS["網頁標題"]) document.title = SETTINGS["網頁標題"];
@@ -3576,6 +3629,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (el) eegLive(el);
   setupChrome();
   setupInteractions();
+  // BATLAB 兩段文字的流光同步：LAB 的漸層往左偏移 BAT 的寬度，看起來是同一道光
+  const syncBat = () => {
+    document.querySelectorAll(".hero h1 .bat-word i").forEach((i) => { const b = i.previousElementSibling; if (b) i.style.setProperty("--off", b.getBoundingClientRect().width + "px"); });
+    document.querySelectorAll(".header .logo b span").forEach((sp) => { sp.style.setProperty("--off", (sp.getBoundingClientRect().left - sp.parentElement.getBoundingClientRect().left) + "px"); });
+  };
+  syncBat(); addEventListener("resize", () => requestAnimationFrame(syncBat)); document.fonts && document.fonts.ready.then(syncBat); setTimeout(syncBat, 1500);
   // 選單放不下（項目變多或視窗變窄）就自動改用選單按鈕，避免文字被擠成兩行
   const fitNav = () => {
     const root = document.documentElement, nav = document.getElementById("navmenu"), bar = nav && nav.parentElement;
